@@ -36,11 +36,6 @@ jobs:
           test -s _site/index.html
           touch _site/.nojekyll
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v4
         with:
