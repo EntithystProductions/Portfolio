@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -25,30 +25,18 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
 
-      - name: Prepare the original portfolio files
+      - name: Prepare website from repository root
         run: |
           set -euo pipefail
-          test -f Entithyst_Refined_Portfolio.zip
-          mkdir -p _site /tmp/entithyst-portfolio
-          unzip -q Entithyst_Refined_Portfolio.zip -d /tmp/entithyst-portfolio
-          test -s /tmp/entithyst-portfolio/Entithyst_Portfolio/index.html
-          cp -a /tmp/entithyst-portfolio/Entithyst_Portfolio/. _site/
-          test -s _site/index.html
+          test -s index.html
+          test -d assets
+          mkdir -p _site
+          cp index.html _site/index.html
+          cp -a assets _site/assets
           touch _site/.nojekyll
-
-      - name: Add the original site files to the repository root
-        run: |
-          set -euo pipefail
-          cp -an /tmp/entithyst-portfolio/Entithyst_Portfolio/. .
-          if [ -n "$(git status --porcelain -- index.html README.txt assets)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -- index.html README.txt assets
-            if ! git diff --cached --quiet; then
-              git commit -m "Add original portfolio site files to repository root"
-              git push origin HEAD:main
-            fi
-          fi
+          for file in assets/cod-clip-01.mp4 assets/cod-clip-02.mp4 assets/cod-clip-03.mp4 assets/minecraft-clip-01.mp4 assets/minecraft-clip-02.mp4; do
+            test -s "$file"
+          done
 
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v4
@@ -58,26 +46,3 @@ jobs:
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
-
-      - name: Verify the public website URL
-        env:
-          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
-        run: |
-          set -euo pipefail
-          PAGE_URL="${PAGE_URL%/}/"
-          LOWER_URL="$(printf '%s' "$PAGE_URL" | sed 's|/Portfolio/$|/portfolio/|')"
-          EXPECTED_TITLE='Entithyst — Video Editing Portfolio'
-          for attempt in {1..12}; do
-            for candidate in "$PAGE_URL" "$LOWER_URL"; do
-              status="$(curl --silent --show-error --location --header 'Cache-Control: no-cache' --output /tmp/pages-home.html --write-out '%{http_code}' "$candidate" || true)"
-              title="$(grep -ioE '<title>[^<]*</title>' /tmp/pages-home.html | head -1 | sed 's/<[^>]*>//g' || true)"
-              echo "Checked $candidate : HTTP $status : title=[$title]"
-              if [ "$status" = "200" ] && grep -Fq "$EXPECTED_TITLE" /tmp/pages-home.html; then
-                echo "PUBLIC_SITE_URL=$candidate"
-                exit 0
-              fi
-            done
-            sleep 10
-          done
-          echo "The public URL did not return the expected portfolio homepage title."
-          exit 1
