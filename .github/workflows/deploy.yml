@@ -1,0 +1,49 @@
+name: Deploy Entithyst Portfolio to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Prepare the original portfolio files
+        run: |
+          set -euo pipefail
+          test -f Entithyst_Refined_Portfolio.zip
+          mkdir -p _site /tmp/entithyst-portfolio
+          unzip -q Entithyst_Refined_Portfolio.zip -d /tmp/entithyst-portfolio
+          test -s /tmp/entithyst-portfolio/Entithyst_Portfolio/index.html
+          cp -a /tmp/entithyst-portfolio/Entithyst_Portfolio/. _site/
+          test -s _site/index.html
+          touch _site/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Publish website
+        id: deployment
+        uses: actions/deploy-pages@v4
