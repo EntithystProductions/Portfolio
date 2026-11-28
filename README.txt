@@ -1,25 +1,20 @@
-ENTITHYST PORTFOLIO — REFINED EDITION
+ENTITHYST PORTFOLIO — WEBSITE FILES
 
-HOW TO VIEW
-1. Extract this ZIP folder.
-2. Open index.html in a modern browser.
-3. Select any uploaded sample to play the full local video in the on-page player.
-4. Select a featured YouTube card to play the linked video (internet connection required).
+The website is published from the repository root using GitHub Pages:
+- index.html — main website
+- assets/ — five uploaded MP4 samples and matching JPG thumbnails
+- .github/workflows/deploy.yml — copies the root website files into the Pages deployment artifact
 
-DESIGN
-- Matte black and graphite base with restrained violet and purple accents.
-- Architectural LED wall lighting behind the editing-suite hero visual.
-- Editing workspace built from stills in the supplied portfolio footage.
-- Responsive desktop and mobile layouts, with keyboard focus states and reduced-motion support.
+Every visit begins with a fixed 10-second, non-skippable studio initialization animation. The intro includes an embedded Freesound player for an existing computer-startup sound by xkeril. Visitors may need to press play because browsers commonly block autoplay. The visual intro always runs for the full 10 seconds.
 
-ORGANIZATION
-- Call of Duty: GGgameplaytime — three uploaded samples.
-- Minecraft: Entithyst — two uploaded samples.
-- Featured videos: three YouTube links supplied by the channel owner.
+After the intro, first-time visitors see a portfolio-context notice. Dismissing it is remembered in that browser. A smaller archive notice remains visible on later visits. The site includes three YouTube archive cards for GGgameplaytime, Entithyst, and Entithyst Extras.
 
-NOTES
-- All five uploaded sample videos and their thumbnails are included in assets/.
-- YouTube embeds and thumbnails require an internet connection and the videos must allow embedding.
-- If a YouTube thumbnail is unavailable, its card displays a styled fallback instead of a broken image icon.
-- This is a local static website. To publish it publicly, upload the extracted folder to a web host.
-- No client counts, credentials, or professional experience claims are invented.
+Thumbnail design is available on request, but it is not presented as the editor's primary specialty.
+
+The five uploaded sample videos and thumbnails remain in assets/. YouTube and Freesound content requires an internet connection.
+
+Channel links:
+- GGgameplaytime: https://www.youtube.com/@gggameplaytime
+- Entithyst and Entithyst Extras currently open YouTube searches until direct channel URLs are confirmed.
+
+Sound credit: “Startup sound computer” by xkeril on Freesound, https://freesound.org/people/xkeril/sounds/827123/ (marked CC0 on the source page).
