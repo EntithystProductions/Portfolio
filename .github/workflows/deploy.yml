@@ -52,16 +52,18 @@ jobs:
           set -euo pipefail
           PAGE_URL="${PAGE_URL%/}/"
           LOWER_URL="$(printf '%s' "$PAGE_URL" | sed 's|/Portfolio/$|/portfolio/|')"
+          EXPECTED_TITLE='Entithyst — Video Editing Portfolio'
           for attempt in {1..12}; do
             for candidate in "$PAGE_URL" "$LOWER_URL"; do
               status="$(curl --silent --show-error --location --header 'Cache-Control: no-cache' --output /tmp/pages-home.html --write-out '%{http_code}' "$candidate" || true)"
-              echo "Checked $candidate : HTTP $status"
-              if [ "$status" = "200" ] && grep -Eqi '<!doctype html|<html' /tmp/pages-home.html; then
+              title="$(grep -ioE '<title>[^<]*</title>' /tmp/pages-home.html | head -1 | sed 's/<[^>]*>//g' || true)"
+              echo "Checked $candidate : HTTP $status : title=[$title]"
+              if [ "$status" = "200" ] && grep -Fq "$EXPECTED_TITLE" /tmp/pages-home.html; then
                 echo "PUBLIC_SITE_URL=$candidate"
                 exit 0
               fi
             done
             sleep 10
           done
-          echo "Neither the configured URL nor lowercase project path returned a valid HTML homepage."
+          echo "The public URL did not return the expected portfolio homepage title."
           exit 1
