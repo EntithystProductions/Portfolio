@@ -44,3 +44,24 @@ jobs:
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify the public website URL
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          PAGE_URL="${PAGE_URL%/}/"
+          LOWER_URL="$(printf '%s' "$PAGE_URL" | sed 's|/Portfolio/$|/portfolio/|')"
+          for attempt in {1..12}; do
+            for candidate in "$PAGE_URL" "$LOWER_URL"; do
+              status="$(curl --silent --show-error --location --header 'Cache-Control: no-cache' --output /tmp/pages-home.html --write-out '%{http_code}' "$candidate" || true)"
+              echo "Checked $candidate : HTTP $status"
+              if [ "$status" = "200" ] && grep -Eqi '<!doctype html|<html' /tmp/pages-home.html; then
+                echo "PUBLIC_SITE_URL=$candidate"
+                exit 0
+              fi
+            done
+            sleep 10
+          done
+          echo "Neither the configured URL nor lowercase project path returned a valid HTML homepage."
+          exit 1
