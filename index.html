@@ -558,7 +558,7 @@ body.startup-active{overflow:hidden}
 @media(max-height:760px) and (min-width:621px){.intro-center{padding:35px 0 27px;gap:38px}.intro-copy h1{font-size:4.4rem}.intro-screen{height:205px}.intro-content{width:min(1020px,calc(100% - 64px))}}
 @media(prefers-reduced-motion:reduce){.intro-visual,.intro-screen img,.intro-playhead{animation:none}}
 
-.site-sound-player{position:fixed;z-index:50;right:18px;bottom:16px;display:flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid #392b49;border-radius:7px;background:rgba(13,10,18,.94);box-shadow:0 8px 28px #0008;backdrop-filter:blur(12px)}.site-sound-player>span{color:#b99ae8;font-size:.52rem;font-weight:850;letter-spacing:.13em;white-space:nowrap}.site-sound-player iframe{display:block;width:260px;height:30px;border:0;border-radius:3px}@media(max-width:520px){.site-sound-player{left:12px;right:12px;bottom:12px;justify-content:space-between}.site-sound-player iframe{width:min(260px,calc(100vw - 145px))}}
+.site-sound-player{position:fixed;z-index:50;right:18px;bottom:16px;width:min(390px,calc(100vw - 36px));padding:13px;border:1px solid #49365d;border-radius:10px;background:rgba(13,10,18,.97);box-shadow:0 12px 38px #0009;backdrop-filter:blur(14px)}.site-sound-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.site-sound-head strong{color:#c5a7f4;font-size:.62rem;font-weight:850;letter-spacing:.14em}.site-sound-head a{color:#a99ab9;font-size:.62rem;text-decoration:none}.site-sound-player p{margin:0 0 9px;color:#a69caf;font-size:.68rem;line-height:1.45}.site-sound-player iframe{display:block;width:100%;height:255px;border:1px solid #352a42;border-radius:5px;background:#100e16}@media(max-width:520px){.site-sound-player{left:12px;right:12px;bottom:12px;width:auto}.site-sound-player iframe{height:230px}}
 </style>
 </head>
 <body class="startup-active">
@@ -580,10 +580,10 @@ body.startup-active{overflow:hidden}
       </div>
     </div>
     <div class="intro-bottom"><div class="intro-progress-copy"><span id="startup-status">SETTING THE SCENE</span><span><b id="startup-percent">00</b>%</span></div><div class="intro-progress"><i id="startup-progress-fill"></i></div><div class="intro-bottom-foot"><span>YOUR NEXT PROJECT STARTS WITH AN IDEA</span><span id="startup-counter">00.0 / 3.0 SEC</span></div></div>
-    <div class="intro-audio"><span class="intro-audio-dot"></span><span>SOUND PLAYER BELOW</span><a href="https://freesound.org/people/xkeril/sounds/827123/" target="_blank" rel="noopener noreferrer">SOUND CREDIT · CC0</a></div>
+    <div class="intro-audio"><span class="intro-audio-dot"></span><span>LOFI CAFÉ PLAYER BELOW</span><a href="https://collectivebrain.de/en/sounds/lofi/" target="_blank" rel="noopener noreferrer">ONE-HOUR MIX · CC0</a></div>
   </div>
 </div>
-<div class="site-sound-player" aria-label="Intro sound player"><span>INTRO SOUND</span><iframe title="Play Entithyst intro sound" src="https://freesound.org/embed/sound/iframe/827123/simple/small/" loading="eager" allow="autoplay"></iframe></div>
+<aside class="site-sound-player" aria-label="Lo-fi café music player"><div class="site-sound-head"><strong>ENTITHYST · CAFÉ RADIO</strong><a href="https://collectivebrain.de/en/sounds/lofi/" target="_blank" rel="noopener noreferrer">Open player ↗</a></div><p>Over an hour of mellow, lyric-free lo-fi. Choose “Corner café” for soft café ambience; the CC0 playlist restarts after its final track.</p><iframe title="One-hour lo-fi café music player" src="https://collectivebrain.de/en/sounds/lofi/" loading="lazy" allow="autoplay"></iframe></aside>
 <div class="wrap">
 <header>
   <div class="logo">ENTITHYST<span>.</span></div>
