@@ -598,6 +598,26 @@ body.startup-active{overflow:hidden}
 @media(max-width:720px){.music-shell{grid-template-columns:1fr}.music-queue{border-left:0;border-top:1px solid #30283b}.music-tracklist{max-height:230px}}
 @media(max-width:480px){.music-now{align-items:flex-start;gap:15px;padding:18px}.music-art{flex-basis:92px}.music-art-note{font-size:2.4rem}.music-controls{margin:13px 0}.music-loop{font-size:.5rem}.music-details h3{font-size:1.25rem}}
 
+
+/* ---------- floating persistent music controls ---------- */
+.music-float{position:fixed;right:22px;bottom:22px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.music-float-toggle{width:54px;height:54px;border:1px solid #9e7bd2;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#7955a9,#39234f);color:#fff;font-size:1.35rem;box-shadow:0 8px 28px #0009,0 0 0 5px #a78bfa18;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.music-float-toggle:hover{transform:translateY(-3px);box-shadow:0 12px 32px #000b,0 0 0 7px #a78bfa20}
+.music-float-panel{display:none;width:min(290px,calc(100vw - 30px));padding:16px;border:1px solid #55436d;border-radius:13px;background:linear-gradient(145deg,#1b1724,#100e16);box-shadow:0 18px 50px #000b;color:#f5efff}
+.music-float-panel.is-open{display:block;animation:musicPanelIn .18s ease-out}
+@keyframes musicPanelIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.music-float-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;color:#bda5e8;font-size:.62rem;font-weight:800;letter-spacing:.14em}
+.music-float-track{min-width:0;margin-bottom:13px}
+.music-float-track strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.94rem}
+.music-float-track span{display:block;color:#a59bad;font-size:.72rem}
+.music-float-actions{display:flex;align-items:center;gap:8px}
+.music-float-actions button{border:1px solid #59466f;border-radius:7px;background:#292034;color:#f5efff;padding:8px 12px;cursor:pointer;font-size:.8rem}
+.music-float-actions button:hover{background:#493363;border-color:#a98ad8}
+.music-float-actions .music-float-play{flex:1;background:#65458b;border-color:#9d7ac9;font-weight:750}
+.music-float-volume{display:flex;align-items:center;gap:10px;margin-top:14px;color:#a89db8;font-size:.65rem;letter-spacing:.1em}
+.music-float-volume input{width:100%;accent-color:#b49aff}
+@media(max-width:560px){.music-float{right:14px;bottom:14px}.music-float-toggle{width:50px;height:50px}}
+
 </style>
 </head>
 <body class="startup-active">
@@ -789,7 +809,19 @@ body.startup-active{overflow:hidden}
       <div class="music-queue-head"><span>UP NEXT / PLAYLIST</span><span>08 TRACKS</span></div>
       <ol id="music-tracklist" class="music-tracklist"></ol>
     </div>
-    <audio id="portfolio-audio" preload="none"></audio>
+    <audio id="portfolio-audio" preload="auto" autoplay></audio>
+    <div class="music-float" id="music-float">
+      <div class="music-float-panel" id="music-float-panel" aria-hidden="true">
+        <div class="music-float-heading"><span>ENTITHYST RADIO</span><span>↻ LOOP</span></div>
+        <div class="music-float-track"><strong id="music-float-title">Linger</strong><span id="music-float-artist">Södermalm Strand</span></div>
+        <div class="music-float-actions">
+          <button type="button" id="music-float-play" class="music-float-play">Play</button>
+          <button type="button" id="music-float-next" aria-label="Skip to next track">Skip ⏭</button>
+        </div>
+        <label class="music-float-volume">VOLUME <input id="music-float-volume" type="range" min="0" max="1" value=".75" step=".01" aria-label="Music volume"></label>
+      </div>
+      <button type="button" class="music-float-toggle" id="music-float-toggle" aria-label="Open music controls" aria-expanded="false">♫</button>
+    </div>
   </div>
   <p class="music-footnote">Press play to start. Your browser may block sound until you interact with the player.</p>
 </section>
@@ -976,8 +1008,15 @@ document.addEventListener('keydown',e=>{
   const currentTime=document.getElementById('music-current');
   const duration=document.getElementById('music-duration');
   const volume=document.getElementById('music-volume');
+  const floatToggle=document.getElementById('music-float-toggle');
+  const floatPanel=document.getElementById('music-float-panel');
+  const floatPlay=document.getElementById('music-float-play');
+  const floatNext=document.getElementById('music-float-next');
+  const floatVolume=document.getElementById('music-float-volume');
+  const floatTitle=document.getElementById('music-float-title');
+  const floatArtist=document.getElementById('music-float-artist');
   if(!audio||!playButton||!list)return;
-  let index=0, seeking=false;
+  let index=0, seeking=false, autoplayAttempted=false;
   const formatTime=value=>{if(!Number.isFinite(value)||value<0)return '0:00';const m=Math.floor(value/60),s=Math.floor(value%60);return m+':'+String(s).padStart(2,'0');};
   function renderList(){
     list.innerHTML='';
@@ -1002,6 +1041,8 @@ document.addEventListener('keydown',e=>{
     audio.src=track.url;
     title.textContent=track.title;
     artist.textContent=track.artist;
+    if(floatTitle)floatTitle.textContent=track.title;
+    if(floatArtist)floatArtist.textContent=track.artist;
     currentTime.textContent='0:00';duration.textContent='0:00';seek.value='0';
     renderList();
     if(autoplay){
@@ -1013,6 +1054,8 @@ document.addEventListener('keydown',e=>{
     const playing=!audio.paused;
     playButton.textContent=playing?'Ⅱ':'▶';
     playButton.setAttribute('aria-label',playing?'Pause playlist':'Play playlist');
+    if(floatPlay)floatPlay.textContent=playing?'Pause':'Play';
+    if(floatToggle){floatToggle.textContent=playing?'♫':'♪';floatToggle.setAttribute('aria-label',playing?'Open music controls — playing':'Open music controls — paused');}
     renderList();
   }
   playButton.addEventListener('click',()=>{
@@ -1031,9 +1074,32 @@ document.addEventListener('keydown',e=>{
   });
   seek.addEventListener('input',()=>{seeking=true;if(Number.isFinite(audio.duration)&&audio.duration>0){const t=Number(seek.value)/1000*audio.duration;currentTime.textContent=formatTime(t);}});
   seek.addEventListener('change',()=>{if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=Number(seek.value)/1000*audio.duration;seeking=false;});
-  volume.addEventListener('input',()=>{audio.volume=Number(volume.value);});
+  volume.addEventListener('input',()=>{audio.volume=Number(volume.value);if(floatVolume)floatVolume.value=volume.value;});
+  if(floatVolume)floatVolume.addEventListener('input',()=>{audio.volume=Number(floatVolume.value);volume.value=floatVolume.value;});
+  if(floatToggle)floatToggle.addEventListener('click',()=>{
+    const open=!floatPanel.classList.contains('is-open');
+    floatPanel.classList.toggle('is-open',open);
+    floatPanel.setAttribute('aria-hidden',String(!open));
+    floatToggle.setAttribute('aria-expanded',String(open));
+  });
+  if(floatPlay)floatPlay.addEventListener('click',()=>{
+    if(audio.paused){const result=audio.play();if(result&&result.catch)result.catch(()=>{});}
+    else audio.pause();
+  });
+  if(floatNext)floatNext.addEventListener('click',()=>loadTrack(index+1,true));
   audio.volume=Number(volume.value);
   loadTrack(0,false);
+  function attemptAutoplay(){
+    if(autoplayAttempted||!audio.paused)return;
+    autoplayAttempted=true;
+    const result=audio.play();
+    if(result&&result.catch)result.catch(()=>{autoplayAttempted=false;});
+  }
+  // Attempt immediately; if the browser blocks audible autoplay, start on the visitor's first interaction.
+  attemptAutoplay();
+  document.addEventListener('pointerdown',attemptAutoplay,{once:true,capture:true});
+  document.addEventListener('keydown',attemptAutoplay,{once:true,capture:true});
+  window.addEventListener('pageshow',()=>{if(!audio.paused)return;attemptAutoplay();});
 })();
 
 </script>
