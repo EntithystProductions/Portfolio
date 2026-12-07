@@ -825,16 +825,6 @@ function updateStartup(now){
   }
 }
 
-  else{
-    startupProgressFill.style.width='100%';
-    startupPercent.textContent='100%';
-    startupCounter.innerHTML='10.0 <i>/</i> 10.0 SEC';
-    startupStatus.textContent='WORKSPACE READY';
-    startupScreen.classList.add('is-complete');
-    document.body.classList.remove('startup-active');
-    window.setTimeout(()=>startupScreen.remove(),500);
-  }
-}
 requestAnimationFrame(updateStartup);
 
 const welcomeModal=document.getElementById('welcome-modal');
