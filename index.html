@@ -460,69 +460,132 @@ body.startup-active{overflow:hidden}
 @media(max-height:700px) and (min-width:621px){.startup-shell{padding:14px 0}.startup-main{padding:25px 0 21px;gap:35px}.monitor-screen{height:135px}.startup-brand-block h1{font-size:3.1rem}.startup-readouts{margin-top:20px}}
 @media(prefers-reduced-motion:reduce){.startup-ambient,.startup-led,.startup-live-dot,.startup-monitor,.monitor-image img,.monitor-scan,.timeline-track i,.timeline-playhead,.monitor-rendering b,.startup-progress-glint{animation:none!important}.startup-screen{transition:none}}
 
+
+/* ---------- redesigned intro + current editing styles ---------- */
+.startup-screen{background:#08070c;isolation:isolate}
+.startup-screen:before{display:none}
+.intro-grid{position:absolute;inset:0;opacity:.18;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(ellipse at center,#000 15%,transparent 82%)}
+.intro-orbit{position:absolute;border:1px solid rgba(171,130,225,.13);border-radius:50%;pointer-events:none}
+.intro-orbit-a{width:78vw;height:78vw;right:-34vw;top:-34vw;box-shadow:0 0 100px rgba(126,75,190,.09)}
+.intro-orbit-b{width:58vw;height:58vw;left:-30vw;bottom:-37vw}
+.intro-content{position:relative;z-index:2;width:min(1120px,calc(100% - 64px));margin:auto}
+.intro-top{height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #30263c;color:#766d83;font-size:.58rem;font-weight:800;letter-spacing:.16em}
+.intro-live{display:flex;align-items:center;gap:10px;color:#e3d5f6;font-size:.68rem}
+.intro-live i,.intro-audio-dot{width:7px;height:7px;border-radius:50%;background:#bd92ff;box-shadow:0 0 13px #a66df2}
+.intro-top b{color:#a98bd1}
+.intro-center{display:grid;grid-template-columns:.9fr 1.1fr;align-items:center;gap:65px;padding:clamp(40px,7vh,78px) 0 55px}
+.intro-eyebrow{color:#a88bd0;font-size:.65rem;letter-spacing:.22em;font-weight:850}
+.intro-logo{margin:22px 0 30px;font-size:1.1rem;font-weight:900;letter-spacing:.24em;color:#fff}
+.intro-logo span{color:#b99ae8}.intro-logo i{color:#8652c9;font-style:normal}
+.intro-copy h1{margin:0;font-size:clamp(3.4rem,6.3vw,6.1rem);line-height:.91;letter-spacing:-.075em;font-weight:850}
+.intro-copy h1 em{font-style:normal;color:#b99ae8}
+.intro-copy p{max-width:390px;margin:24px 0 0;color:#a8a0b4;font-size:.96rem;line-height:1.8}
+.intro-tags{display:flex;gap:9px;margin-top:27px}
+.intro-tags span{padding:7px 10px;border:1px solid #382b49;border-radius:3px;color:#b7a5d0;font-size:.55rem;letter-spacing:.14em;font-weight:800}
+.intro-visual{padding:11px;border:1px solid #54406a;border-radius:8px;background:linear-gradient(145deg,#282033,#0e0c13 40%,#1a1422);box-shadow:0 30px 90px #000a,0 0 65px #8955b01c;transform:perspective(1200px) rotateY(-5deg);animation:intro-arrive 1s cubic-bezier(.2,.8,.2,1) both}
+.intro-visual-head,.intro-visual-foot{display:flex;justify-content:space-between;gap:10px;padding:7px 4px 11px;color:#92869f;font-size:.49rem;font-weight:800;letter-spacing:.13em}
+.intro-visual-head span:first-child{color:#d3c4e6}.intro-visual-head i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#a779e0;margin-right:7px}
+.intro-screen{height:clamp(180px,25vw,285px);position:relative;overflow:hidden;background:#08070c;border:1px solid #44344f}
+.intro-screen img{width:100%;height:100%;object-fit:cover;filter:saturate(.82) contrast(1.08);animation:intro-drift 10s ease-in-out infinite alternate}
+.intro-screen-overlay{position:absolute;inset:0;background:linear-gradient(115deg,#09070c99,transparent 48%,#10081966),linear-gradient(0deg,#08070ccc,transparent 40%)}
+.intro-frame-label{position:absolute;left:20px;bottom:20px;color:white;font-size:clamp(1rem,2.1vw,1.7rem);font-weight:900;letter-spacing:.08em}
+.intro-timecode{position:absolute;right:13px;bottom:13px;color:#e6d8f8;font:600 .58rem monospace}
+.intro-focus{position:absolute;inset:12% 8%;border:1px solid #d2b5ff44}
+.intro-timeline{position:relative;padding:14px 12px 12px;background:#121018}
+.intro-ruler{display:flex;justify-content:space-between;color:#70677c;font: .48rem monospace;padding-bottom:8px}
+.intro-track{display:flex;gap:4px;height:13px;margin:5px 0}
+.intro-track i{display:block;border-radius:2px;background:linear-gradient(90deg,#5d407e,#b58ce7);flex:1}
+.intro-track i:nth-child(2n){background:linear-gradient(90deg,#393044,#80649d)}
+.intro-track-b{width:74%;height:7px}
+.intro-track-b i{background:#75529b}
+.intro-playhead{position:absolute;top:17px;bottom:9px;left:8%;width:1px;background:#e3cfff;box-shadow:0 0 9px #c8a2ff;animation:intro-playhead 5s linear infinite alternate}
+.intro-visual-foot{padding:10px 4px 2px;color:#847991}
+.intro-bottom{border-top:1px solid #30263c;padding-top:19px}
+.intro-progress-copy,.intro-bottom-foot{display:flex;justify-content:space-between;gap:12px;color:#92869f;font-size:.54rem;font-weight:800;letter-spacing:.14em}
+.intro-progress-copy b{color:#e0c9ff;font-variant-numeric:tabular-nums}
+.intro-progress{height:3px;background:#292131;margin:11px 0 9px;overflow:hidden}
+.intro-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#7445b1,#d0b0ff);box-shadow:0 0 12px #b68cf5}
+.intro-bottom-foot{color:#6e6579;font-size:.48rem}
+.intro-audio{display:flex;align-items:center;gap:9px;margin-top:15px;color:#877b95;font-size:.49rem;letter-spacing:.12em;font-weight:800}
+.intro-audio iframe{width:1px;height:1px;opacity:.01;border:0;position:absolute;pointer-events:none}
+.intro-audio a{margin-left:auto;color:#9c8bad;text-decoration:none}
+@keyframes intro-arrive{from{opacity:0;transform:perspective(1200px) translateY(18px) rotateY(-9deg)}to{opacity:1;transform:perspective(1200px) rotateY(-5deg)}}
+@keyframes intro-drift{from{transform:scale(1)}to{transform:scale(1.09)}}
+@keyframes intro-playhead{from{left:8%}to{left:92%}}
+.recent-intro{max-width:760px;margin:-4px 0 23px;color:var(--muted);font-size:.9rem;line-height:1.8}
+.recent-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.style-card{overflow:hidden;border:1px solid #342b41;border-radius:12px;background:linear-gradient(145deg,#17141f,#100e15);transition:transform .24s,border-color .24s,box-shadow .24s}
+.style-card:hover{transform:translateY(-4px);border-color:#8064a5;box-shadow:0 16px 38px #0005}
+.style-art{height:190px;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#37254d,#100e16 72%)}
+.style-art:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffffff08,transparent 45%,#0005);pointer-events:none}
+.style-index{position:absolute;left:13px;top:12px;color:#c7b4df;font:700 .58rem monospace;letter-spacing:.12em}
+.style-copy{padding:15px 16px 18px}
+.style-copy>span{color:#a88bcf;font-size:.55rem;font-weight:850;letter-spacing:.14em}
+.style-copy h3{margin:7px 0 5px;font-size:1.02rem}
+.style-copy p{margin:0;color:var(--muted-2);font-size:.77rem;line-height:1.65}
+.vertical-frame{width:105px;height:160px;position:relative;overflow:hidden;border:1px solid #b69be7;border-radius:5px;background:linear-gradient(150deg,#563d78,#17101f 58%,#09080d);box-shadow:0 0 36px #a16be544}
+.vertical-glow{position:absolute;inset:0;background:linear-gradient(130deg,transparent 20%,#d8c0ff44 45%,transparent 70%)}
+.vertical-caption{position:absolute;left:9px;top:42px;color:#fff;font-size:1.02rem;font-weight:900;line-height:.95;letter-spacing:-.04em}
+.vertical-caption b{color:#d0b2ff}.vertical-subtitle{position:absolute;bottom:31px;left:9px;color:#fff;background:#8b58c5;padding:3px 5px;font-size:.47rem;font-style:normal;font-weight:900}
+.vertical-ui{position:absolute;bottom:9px;left:9px;color:#c9b5df;font-size:.4rem}
+.cinema-frame{width:82%;height:115px;position:relative;display:flex;align-items:center;padding:18px;background:linear-gradient(100deg,#101019,#56456b 50%,#17121e);border:1px solid #8c70aa;box-shadow:0 0 35px #a477d522}
+.cinema-frame:before,.cinema-frame:after{content:"";position:absolute;left:0;right:0;height:9px;background:#08070c}.cinema-frame:before{top:0}.cinema-frame:after{bottom:0}
+.cinema-frame span{color:#fff;font-size:.85rem;font-weight:800;line-height:1.1;letter-spacing:.1em}.cinema-frame b{color:#d1b4fa}.cinema-frame i{position:absolute;right:10px;bottom:14px;color:#b8a5ca;font-size:.43rem;font-style:normal}
+.cinema-light{position:absolute;right:12%;top:9px;bottom:9px;width:1px;background:#c8a3f8;box-shadow:0 0 20px 5px #a46be766}
+.game-frame{width:82%;height:120px;position:relative;padding:17px;background:linear-gradient(130deg,#241633,#111018 62%,#52326c);border:1px solid #7e5b9d}
+.game-crosshair{position:absolute;right:20px;top:15px;color:#d4b9f7;font-size:2rem;font-weight:200}
+.game-title{font-size:1.2rem;line-height:.95;color:#fff;font-weight:900;letter-spacing:-.04em}
+.game-title b{color:#d1aaff}.game-bars{display:flex;gap:3px;height:16px;align-items:end;margin-top:12px}.game-bars i{width:12px;background:#b78bea;box-shadow:0 0 8px #a26bd755}.game-bars i:nth-child(1){height:40%}.game-bars i:nth-child(2){height:70%}.game-bars i:nth-child(3){height:100%}.game-bars i:nth-child(4){height:60%}.game-bars i:nth-child(5){height:90%}.game-bars i:nth-child(6){height:55%}
+.game-frame small{position:absolute;right:9px;bottom:9px;color:#b5a0ca;font-size:.42rem;letter-spacing:.1em}
+.creator-frame{width:82%;height:120px;display:flex;gap:9px;align-items:center;justify-content:center;background:#0d0c12;border:1px solid #5b486f}
+.creator-window{width:72%;height:88px;padding:9px;background:linear-gradient(135deg,#21192c,#17131d);border:1px solid #49395a}
+.creator-window i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#9e78c7;margin-right:4px}.creator-window span{margin-left:7px;color:#9585a7;font-size:.43rem;letter-spacing:.1em}
+.creator-window b{display:block;margin-top:7px;color:#eee5f7;font-size:.8rem;line-height:.92;letter-spacing:.04em}
+.creator-caption{color:#b09bc9;font-size:.48rem;writing-mode:vertical-rl;letter-spacing:.12em}
+.motion-frame{width:82%;height:120px;position:relative;display:grid;place-items:center;border:1px solid #604c78;background:linear-gradient(120deg,#15111b,#3a2850,#100e15)}
+.motion-word{color:#f6edff;font-size:2.8rem;font-weight:950;letter-spacing:-.1em;text-shadow:5px 4px 0 #8a55bb}
+.motion-word span{color:#c5a3f4}.motion-line{position:absolute;left:12%;right:12%;bottom:28px;height:2px;background:linear-gradient(90deg,transparent,#d5b7ff,transparent);box-shadow:0 0 14px #ba8df2}
+.motion-frame small{position:absolute;bottom:9px;color:#a995bd;font-size:.42rem;letter-spacing:.13em}
+.doc-frame{width:82%;height:120px;position:relative;padding:22px;background:linear-gradient(110deg,#21182d,#100e16 65%,#433052);border:1px solid #66517c}
+.doc-frame span{color:#f4edfc;font-size:1.1rem;font-weight:900;line-height:1}.doc-frame b{color:#c5a3ee}
+.doc-frame i{position:absolute;right:12px;bottom:13px;color:#a795b6;font-size:.43rem;font-style:normal;letter-spacing:.1em}
+.doc-line{position:absolute;left:22px;bottom:19px;width:35%;height:1px;background:#bd9be8}
+.recent-note{display:flex;align-items:center;gap:18px;margin-top:20px;padding:15px 17px;border:1px solid #332a40;border-left:2px solid #9a70c9;background:#121019}
+.recent-note span{flex:0 0 auto;color:#b99be0;font-size:.55rem;font-weight:850;letter-spacing:.13em}
+.recent-note p{margin:0;color:#9b92a8;font-size:.77rem}
+@media(max-width:850px){.intro-center{gap:28px}.recent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.intro-copy h1{font-size:clamp(3rem,8vw,4.8rem)}}
+@media(max-width:620px){.intro-content{width:calc(100% - 34px)}.intro-top{height:44px;font-size:.44rem}.intro-top>span:last-child{display:none}.intro-center{grid-template-columns:1fr;gap:23px;padding:27px 0 24px}.intro-logo{margin:12px 0 17px;font-size:.9rem}.intro-copy h1{font-size:3.2rem}.intro-copy p{font-size:.82rem;margin-top:14px}.intro-tags{margin-top:16px}.intro-visual{transform:none}.intro-screen{height:155px}.intro-visual-foot{font-size:.42rem}.intro-bottom{padding-top:13px}.intro-audio{margin-top:10px}.intro-audio a{font-size:.42rem}.recent-grid{grid-template-columns:1fr}.style-art{height:180px}.recent-note{align-items:flex-start;flex-direction:column;gap:7px}}
+@media(max-height:760px) and (min-width:621px){.intro-center{padding:35px 0 27px;gap:38px}.intro-copy h1{font-size:4.4rem}.intro-screen{height:205px}.intro-content{width:min(1020px,calc(100% - 64px))}}
+@media(prefers-reduced-motion:reduce){.intro-visual,.intro-screen img,.intro-playhead{animation:none}}
+
 </style>
 </head>
 <body class="startup-active">
-<div class="startup-screen" id="startup-screen" role="status" aria-label="Entithyst creative workspace initializing">
-  <div class="startup-ambient" aria-hidden="true"></div>
-  <div class="startup-led startup-led-top" aria-hidden="true"></div>
-  <div class="startup-led startup-led-side" aria-hidden="true"></div>
-  <div class="startup-shell">
-    <div class="startup-header">
-      <div class="startup-system"><span class="startup-live-dot"></span> ENTITHYST <span class="startup-slash">/</span> CREATIVE SYSTEM</div>
-      <div class="startup-header-right"><span>STUDIO INITIALIZATION</span><b>BOOT SEQUENCE 01</b></div>
-    </div>
-    <div class="startup-main">
-      <div class="startup-brand-block">
-        <div class="startup-overline"><span class="startup-overline-line"></span> YOUR CREATIVE WORKSPACE</div>
-        <div class="startup-logo-lockup">
-          <div class="startup-emblem" aria-hidden="true"><span>E</span><i></i></div>
-          <div class="startup-wordmark">ENTITHYST<span>.</span></div>
-        </div>
-        <h1>Ideas into <span>edits.</span></h1>
-        <p>Preparing the workspace. Bringing the vision into focus.</p>
-        <div class="startup-readouts">
-          <div><span class="readout-label">MEDIA ENGINE</span><strong>ONLINE</strong></div>
-          <div><span class="readout-label">WORKSPACE</span><strong>LOADING</strong></div>
-          <div><span class="readout-label">PROFILE</span><strong>ENTITHYST</strong></div>
-        </div>
+<div class="startup-screen" id="startup-screen" role="status" aria-label="Entithyst studio intro">
+  <div class="intro-grid" aria-hidden="true"></div><div class="intro-orbit intro-orbit-a"></div><div class="intro-orbit intro-orbit-b"></div>
+  <div class="intro-content">
+    <div class="intro-top"><span class="intro-live"><i></i> ENTITHYST STUDIOS</span><span>INDEPENDENT VIDEO EDITOR <b>·</b> EST. CREATIVE</span></div>
+    <div class="intro-center">
+      <div class="intro-copy"><div class="intro-eyebrow">THE NEXT FRAME STARTS HERE</div><div class="intro-logo">ENTI<span>THYST</span><i>.</i></div>
+        <h1>Make every<br><em>second count.</em></h1>
+        <p>Ideas, footage, sound and motion — shaped into videos people want to keep watching.</p>
+        <div class="intro-tags"><span>STORY</span><span>PACE</span><span>IMPACT</span></div>
       </div>
-      <div class="startup-monitor" aria-label="Preview of the editing workspace">
-        <div class="monitor-top"><span><i></i><i></i><i></i> EDIT SUITE / PREVIEW</span><span>LIVE SIGNAL</span></div>
-        <div class="monitor-screen">
-          <div class="monitor-image monitor-image-large"><img src="assets/cod-clip-01.jpg" alt=""/><span>PREVIEW 01</span></div>
-          <div class="monitor-image monitor-image-small"><img src="assets/minecraft-clip-01.jpg" alt=""/><span>PREVIEW 02</span></div>
-          <div class="monitor-scan"></div>
-          <div class="monitor-corner monitor-corner-a"></div><div class="monitor-corner monitor-corner-b"></div>
-        </div>
-        <div class="monitor-timeline">
-          <div class="timeline-ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div>
-          <div class="timeline-track"><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="timeline-track timeline-track-two"><i></i><i></i><i></i></div>
-          <div class="timeline-playhead"></div>
-        </div>
-        <div class="monitor-footer"><span>VIDEO 01</span><span>AUDIO 02</span><span>COLOR / FX</span><span class="monitor-rendering">RENDER PIPELINE <b></b></span></div>
+      <div class="intro-visual">
+        <div class="intro-visual-head"><span><i></i> EDIT SESSION / 001</span><span>LIVE PREVIEW</span></div>
+        <div class="intro-screen"><img src="assets/cod-clip-01.jpg" alt=""><div class="intro-screen-overlay"></div><span class="intro-frame-label">CUT TO THE MOMENT</span><span class="intro-timecode">00:00:31:08</span><div class="intro-focus"></div></div>
+        <div class="intro-timeline"><div class="intro-ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div><div class="intro-track"><i></i><i></i><i></i><i></i><i></i></div><div class="intro-track intro-track-b"><i></i><i></i><i></i></div><div class="intro-playhead"></div></div>
+        <div class="intro-visual-foot"><span>VIDEO / COLOR / SOUND</span><span>CRAFTED WITH INTENT</span></div>
       </div>
     </div>
-    <div class="startup-progress-panel">
-      <div class="startup-progress-heading"><span id="startup-status">POWERING THE STUDIO</span><span id="startup-counter">00.0 <i>/</i> 10.0 SEC</span></div>
-      <div class="startup-progress-track"><div class="startup-progress-fill" id="startup-progress-fill"></div><div class="startup-progress-glint"></div></div>
-      <div class="startup-progress-foot"><span>INITIALIZING CREATIVE WORKSPACE</span><span id="startup-percent">00%</span></div>
-    </div>
-    <div class="startup-bottomline">
-      <div class="startup-audio-widget">
-        <span class="startup-audio-label">STARTUP AUDIO</span>
-        <iframe class="startup-audio-player" title="Play Startup sound computer by xkeril on Freesound" src="https://freesound.org/embed/sound/iframe/827123/simple/small/" width="375" height="30" frameborder="0" scrolling="no" loading="eager" allow="autoplay"></iframe>
-        <a class="startup-sound-credit" href="https://freesound.org/people/xkeril/sounds/827123/" target="_blank" rel="noopener noreferrer">XKERIL · CC0 <span aria-hidden="true">↗</span></a>
-      </div>
-      <span class="startup-bottom-note">PLEASE WAIT WHILE THE STUDIO COMES ONLINE</span>
-    </div>
+    <div class="intro-bottom"><div class="intro-progress-copy"><span id="startup-status">SETTING THE SCENE</span><span><b id="startup-percent">00</b>%</span></div><div class="intro-progress"><i id="startup-progress-fill"></i></div><div class="intro-bottom-foot"><span>YOUR NEXT PROJECT STARTS WITH AN IDEA</span><span id="startup-counter">00.0 / 10.0 SEC</span></div></div>
+    <div class="intro-audio"><span class="intro-audio-dot"></span><span>STUDIO SOUND</span><iframe title="Entithyst intro sound" src="https://freesound.org/embed/sound/iframe/827123/simple/small/?autoplay=1" allow="autoplay" loading="eager"></iframe><a href="https://freesound.org/people/xkeril/sounds/827123/" target="_blank" rel="noopener noreferrer">SOUND CREDIT · CC0</a></div>
   </div>
 </div>
 <div class="wrap">
 <header>
   <div class="logo">ENTITHYST<span>.</span></div>
-  <nav><a href="#cod">Call of Duty</a><a href="#minecraft">Minecraft</a><a href="#channels">Channel archive</a><a href="#about">About</a></nav>
+  <nav><a href="#recent">Recent styles</a><a href="#cod">Call of Duty</a><a href="#minecraft">Minecraft</a><a href="#channels">Channel archive</a><a href="#about">About</a></nav>
 </header>
 <aside class="archive-strip" role="note" aria-label="Portfolio archive notice">
   <span class="archive-strip-label"><i aria-hidden="true"></i> PORTFOLIO ARCHIVE</span>
@@ -662,6 +725,21 @@ body.startup-active{overflow:hidden}
       </article></div>
 </section>
 
+
+<section class="section recent-section" id="recent">
+  <div class="section-head"><div><div class="eyebrow">Current direction · Editing showcase</div><h2>Recent editing styles</h2></div><p>Formats and techniques I'm developing</p></div>
+  <p class="recent-intro">A look at the kind of editing I’m focused on now — faster pacing, stronger visual storytelling, intentional sound design and platform-specific formats. These are style directions, not claimed client projects.</p>
+  <div class="recent-grid">
+    <article class="style-card style-vertical"><div class="style-art"><div class="vertical-frame"><div class="vertical-glow"></div><span class="vertical-caption">HOOK<br><b>IN 1 SECOND.</b></span><i class="vertical-subtitle">WATCH THIS</i><span class="vertical-ui">9:16 / SHORT FORM</span></div><span class="style-index">01</span></div><div class="style-copy"><span>SHORT-FORM / SOCIAL</span><h3>Vertical edits</h3><p>Fast hooks, clean captions, punchy cuts and pacing built for Reels, Shorts and TikTok.</p></div></article>
+    <article class="style-card style-cinema"><div class="style-art"><div class="cinema-frame"><div class="cinema-light"></div><span>LET THE MOMENT<br><b>BREATHE.</b></span><i>WIDE FRAME / 2.39:1</i></div><span class="style-index">02</span></div><div class="style-copy"><span>CINEMATIC / STORY</span><h3>Cinematic storytelling</h3><p>Atmospheric color, deliberate transitions, music-led sequences and a clear emotional arc.</p></div></article>
+    <article class="style-card style-game"><div class="style-art"><div class="game-frame"><div class="game-crosshair">+</div><span class="game-title">LOCK IN.<br><b>GO OFF.</b></span><div class="game-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div><small>GAMEPLAY / HIGHLIGHTS</small></div><span class="style-index">03</span></div><div class="style-copy"><span>GAMING / MONTAGE</span><h3>High-energy gaming</h3><p>Beat-synced cuts, impact moments, speed changes and layered sound for gameplay highlights.</p></div></article>
+    <article class="style-card style-creator"><div class="style-art"><div class="creator-frame"><div class="creator-window"><i></i><i></i><i></i><span>CREATOR CUT</span><b>KEEP<br>THE STORY<br>MOVING.</b></div><div class="creator-caption">A-ROLL + B-ROLL</div></div><span class="style-index">04</span></div><div class="style-copy"><span>YOUTUBE / CREATOR</span><h3>Long-form creator edits</h3><p>Clean dialogue edits, purposeful B-roll, chapter flow, subtle motion and polished audio.</p></div></article>
+    <article class="style-card style-motion"><div class="style-art"><div class="motion-frame"><span class="motion-word">MOVE<span>.</span></span><i class="motion-line"></i><small>TYPE / MOTION / RHYTHM</small></div><span class="style-index">05</span></div><div class="style-copy"><span>MOTION / TYPOGRAPHY</span><h3>Kinetic text & graphics</h3><p>Animated titles, typography, graphic accents and transitions that reinforce the message.</p></div></article>
+    <article class="style-card style-doc"><div class="style-art"><div class="doc-frame"><span>THE DETAILS<br><b>MATTER.</b></span><i>PROCESS / EXPLAINER</i><div class="doc-line"></div></div><span class="style-index">06</span></div><div class="style-copy"><span>DOCUMENTARY / EXPLAINER</span><h3>Informative storytelling</h3><p>Structured narratives, supporting visuals, clean pacing and clear information design.</p></div></article>
+  </div>
+  <div class="recent-note"><span>01 / CURRENT FOCUS</span><p>As I finish new edits in these styles, this section can be updated with real video samples and breakdowns.</p></div>
+</section>
+
 <section class="section" id="channels">
   <div class="section-head"><div><div class="eyebrow">Personal channel archive</div><h2>The channels behind the journey</h2></div><p>Archived · No longer updated</p></div>
   <p class="channel-intro">These channels document earlier personal projects and the experience that led me toward editing for other creators. They remain available as part of the story, but new uploads are no longer planned.</p>
@@ -722,20 +800,31 @@ const startupStatus=document.getElementById('startup-status');
 const startupDuration=10000;
 const startupStart=performance.now();
 const startupPhases=[
-  [0,'POWERING THE STUDIO'],
-  [2200,'INITIALIZING MEDIA ENGINE'],
-  [4700,'SYNCHRONIZING FOOTAGE'],
-  [7100,'CALIBRATING EDIT TIMELINE'],
-  [9100,'FINALIZING WORKSPACE']
+  [0,'SETTING THE SCENE'],
+  [2200,'BUILDING THE FRAME'],
+  [4700,'SYNCING SOUND & MOTION'],
+  [7100,'REFINING THE DETAILS'],
+  [9100,'READY WHEN YOU ARE']
 ];
 function updateStartup(now){
   const elapsed=Math.min(startupDuration,now-startupStart);
   const percent=Math.min(100,(elapsed/startupDuration)*100);
   startupProgressFill.style.width=percent+'%';
-  startupCounter.innerHTML=(elapsed/1000).toFixed(1).padStart(4,'0')+' <i>/</i> 10.0 SEC';
-  startupPercent.textContent=String(Math.floor(percent)).padStart(2,'0')+'%';
+  startupCounter.textContent=(elapsed/1000).toFixed(1)+' / 10.0 SEC';
+  startupPercent.textContent=String(Math.floor(percent)).padStart(2,'0');
   for(let i=startupPhases.length-1;i>=0;i--){if(elapsed>=startupPhases[i][0]){startupStatus.textContent=startupPhases[i][1];break;}}
   if(elapsed<startupDuration)requestAnimationFrame(updateStartup);
+  else{
+    startupProgressFill.style.width='100%';
+    startupPercent.textContent='100';
+    startupCounter.textContent='10.0 / 10.0 SEC';
+    startupStatus.textContent='WELCOME TO ENTITHYST';
+    startupScreen.classList.add('is-complete');
+    document.body.classList.remove('startup-active');
+    window.setTimeout(()=>startupScreen.remove(),500);
+  }
+}
+
   else{
     startupProgressFill.style.width='100%';
     startupPercent.textContent='100%';
