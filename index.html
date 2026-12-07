@@ -759,18 +759,324 @@ button{accent-color:#d39a5b}
 @media(max-width:800px){.hero{gap:34px}}
 @media(prefers-reduced-motion:reduce){body:before{display:none}}
 
+
+/* =========================================================
+   ENTITHYST / CHRISTMAS IN THE CABIN — WINTER 2026
+   Layered seasonal skin: timber, evergreen, cranberry, snow.
+   ========================================================= */
+:root{
+  --bg:#17110d;--bg-soft:#201710;--panel:#261b13;--panel-2:#302116;
+  --text:#f4e8d5;--muted:#c5b39c;--muted-2:#9d8870;
+  --accent:#e2b777;--accent-strong:#b8793d;
+  --line:#5a402b;--line-soft:#3d2c20;
+  --holiday-pine:#456b4b;--holiday-pine-light:#729276;
+  --holiday-cranberry:#a84343;--holiday-gold:#e7bf7b;
+  --holiday-snow:#fffaf0;
+}
+html{background:#17110d;scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(ellipse at 50% -8%,rgba(211,157,91,.22),transparent 40%),
+    radial-gradient(ellipse at 4% 34%,rgba(52,91,58,.13),transparent 31%),
+    radial-gradient(ellipse at 97% 68%,rgba(133,48,43,.10),transparent 30%),
+    linear-gradient(180deg,#21170f 0%,#17110d 46%,#120d09 100%);
+}
+body:before{
+  opacity:.19;
+  background-image:
+    repeating-linear-gradient(2deg,transparent 0 11px,rgba(214,166,105,.027) 12px,transparent 13px 27px),
+    repeating-linear-gradient(90deg,rgba(226,173,104,.022) 0 1px,transparent 1px 96px);
+  background-size:auto,96px 100%;
+  mask-image:linear-gradient(to bottom,black,transparent 88%);
+}
+header{border-bottom-color:#60452e}
+.logo span{color:#e5b779}
+.logo .holiday-brand-spark{display:inline-block;margin-left:8px;color:#c75a4e;font-size:.72rem;font-style:normal;vertical-align:top;animation:holiday-sparkle 2.8s ease-in-out infinite}
+nav{color:#cbb89d}
+nav a:hover{color:#fff0d9}
+nav a:after{background:linear-gradient(90deg,#547d59,#e2b777,#a84343)}
+.kicker,.eyebrow{color:#e0b274}
+.kicker:before{background:#b8793d}
+h1 span{
+  background:linear-gradient(100deg,#e7bd83 0%,#f4ddb4 43%,#9fb38a 78%,#c77d66 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-copy>p{color:#c7b69f}
+.hero-footnote{color:#b59a79}
+.motto{
+  border-color:#76906b;
+  background:linear-gradient(120deg,#31543a,#243b2a 58%,#593322);
+  box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,231,194,.13),0 0 18px rgba(91,133,91,.08);
+}
+.motto:after{color:#f0cf9c}
+.motto:hover{border-color:#e0b77e;background:linear-gradient(120deg,#456c49,#304c35 58%,#70432b)}
+.text-link{color:#d2bea2}
+.text-link:hover{color:#fff0d9}
+.holiday-season-mark{
+  display:inline-flex;align-items:center;gap:10px;margin-bottom:13px;padding:6px 10px;
+  border:1px solid rgba(192,151,95,.38);border-radius:999px;
+  background:linear-gradient(90deg,rgba(61,91,60,.24),rgba(139,52,47,.17));
+  color:#e8c38c;font-size:.57rem;font-weight:900;letter-spacing:.2em;
+  box-shadow:inset 0 1px rgba(255,255,255,.05),0 5px 18px rgba(0,0,0,.12)
+}
+.holiday-season-mark span:first-child{color:#b84e48}
+.holiday-season-mark span:last-child{color:#6e986e}
+.studio-wall{
+  border-color:#765337;
+  background:
+    radial-gradient(ellipse at 50% 20%,rgba(216,150,79,.24),transparent 56%),
+    repeating-linear-gradient(90deg,rgba(198,139,78,.055) 0 2px,transparent 2px 82px),
+    linear-gradient(115deg,#302014 0%,#1b130e 52%,#352216 100%);
+  box-shadow:0 28px 68px rgba(0,0,0,.5),inset 0 0 58px rgba(0,0,0,.48),0 0 30px rgba(49,95,59,.08)
+}
+.studio-wall:before{
+  opacity:.72;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 76px,rgba(218,166,108,.11) 77px,transparent 79px 154px),
+    repeating-linear-gradient(0deg,transparent 0 118px,rgba(218,166,108,.045) 119px,transparent 121px 238px),
+    linear-gradient(180deg,rgba(255,226,184,.07),transparent 30%,rgba(0,0,0,.3))
+}
+.studio-wall:after{background:radial-gradient(ellipse at 50% 10%,rgba(255,190,111,.19),transparent 60%)}
+.wall-led-left,.wall-led-right,.wall-led-top{
+  background:linear-gradient(180deg,#f5d39c,#bd793d 52%,#8b4d26);
+  box-shadow:0 0 8px rgba(240,186,116,.8),0 0 24px rgba(196,119,53,.45),0 0 42px rgba(196,119,53,.2)
+}
+.wall-led-top{background:linear-gradient(90deg,transparent,#bd793d 10%,#f2d19a 50%,#bd793d 90%,transparent)}
+.editor-frame{
+  border-color:#876442;
+  background:linear-gradient(145deg,#a17a50 0%,#39291d 22%,#2a1e16 72%,#825a37 100%);
+  box-shadow:0 30px 68px rgba(0,0,0,.58),0 0 36px rgba(183,121,61,.09)
+}
+.editor-window{background:#19120d}
+.editor-bar{background:linear-gradient(90deg,#382719,#21170f);color:#c5ad8e}
+.editor-mark{background:#d49a59;box-shadow:0 0 0 3px rgba(212,154,89,.16)}
+.preview-panel{border-color:#5b412c}
+.bin-item{background:#2d2016;border-color:#62472f}
+.bin-item span{background:#17100ddd;color:#f2dfc3}
+.timeline-panel{border-color:#5a402b;background:linear-gradient(135deg,#302116,#1d150f)}
+.timeline-head,.track-label{color:#b39b7c}
+.timeline-ruler{border-top-color:#6a4d34;background:repeating-linear-gradient(90deg,transparent 0,transparent 39px,#6a4d34 40px,#6a4d34 41px)}
+.track-clip{background:linear-gradient(90deg,#426344,#78936a);border-left-color:#f1cc92}
+.track-clip.alt{background:linear-gradient(90deg,#493322,#775638);border-left-color:#d4aa78}
+.track-clip.short{background:linear-gradient(90deg,#85422f,#bd7651);border-left-color:#e6b878}
+.editor-caption{color:#a58d70}.editor-caption strong{color:#e0c49e}
+.section-head{border-bottom-color:#4a3423}
+.section-head>p{color:#a89175}
+.project-card,.about-panel,.style-card,.channel-card{
+  border-color:#59402b;
+  background:linear-gradient(145deg,rgba(61,42,27,.96),rgba(34,24,17,.98));
+  box-shadow:0 10px 28px rgba(0,0,0,.18)
+}
+.project-card:hover,.style-card:hover,.channel-card:hover{
+  border-color:#b17b49;box-shadow:0 18px 38px rgba(0,0,0,.32),0 0 0 1px rgba(219,165,103,.08)
+}
+.video-thumb{border-bottom-color:#59402b;background:#100b08}
+.play{border-color:rgba(245,218,180,.82);background:rgba(43,28,17,.84);box-shadow:0 5px 24px rgba(0,0,0,.45),0 0 0 5px rgba(201,143,78,.1)}
+.video-thumb:hover .play{background:rgba(126,79,40,.94);border-color:#f0cf9c}
+.duration{background:rgba(24,16,10,.9);color:#f4e6d0;border-color:#795737}
+.card-copy .eyebrow,.style-copy>span{color:#d4a36d}
+.card-copy p,.style-copy p,.channel-copy p{color:#b9a58b}
+.note{border-color:#59402b;border-left-color:#c28a50;background:linear-gradient(110deg,#302116,#21170f);color:#c7b69f}
+.note strong{color:#f5e7d1}
+.about-panel p{color:#c2ae94}
+.tags span{border-color:#65482f;background:#3a291b;color:#eed8b8}
+.channel-card:hover{border-color:#789b6d}
+footer{position:relative;border-top-color:#59402b;color:#b69e7f}
+.modal{background:rgba(13,8,4,.92)}
+.modal-inner{background:#21170f;border-color:#795737}
+.modal-top{color:#f1e2ca;border-bottom-color:#59402b}
+.close{border-color:#795737;background:#3b291b;color:#f6e8d2}
+.close:hover{border-color:#d4a36b}
+.welcome-backdrop{background:rgba(16,10,6,.87)}
+.welcome-panel{
+  background:radial-gradient(ellipse at 95% 0%,rgba(194,145,77,.12),transparent 40%),linear-gradient(145deg,#392719,#21170f);
+  border-color:#785536;box-shadow:0 28px 90px #000b
+}
+.welcome-mark,.welcome-version,.welcome-foot{color:#d1ae7e}
+.welcome-body .eyebrow{color:#e0ad70}
+.welcome-body h2 span{color:#e4b779}
+.welcome-body p{color:#c9b69c}
+.welcome-callout{border-color:#745235;background:#2c1e13}
+.welcome-callout strong{color:#f3e2c7}
+.welcome-callout span{color:#c7ae8d}
+.welcome-continue{
+  background:linear-gradient(110deg,#426c49,#2f5036 58%,#77442d);
+  border-color:#a7a66d;color:#fff0d9
+}
+.welcome-continue:hover{background:linear-gradient(110deg,#557f5a,#3e6545 58%,#925438)}
+.welcome-close{color:#e6d0b0}
+#listening{background:radial-gradient(ellipse at 50% 30%,rgba(166,105,53,.12),transparent 70%)}
+.music-shell{
+  position:relative;border-color:#725337!important;
+  background:linear-gradient(125deg,#382719,#21170f 65%,#332116)!important;
+  box-shadow:0 20px 48px rgba(0,0,0,.27),0 0 32px rgba(64,104,66,.07)
+}
+.music-now{background:radial-gradient(ellipse at 0% 0%,rgba(81,120,76,.13),transparent 65%)}
+.music-art{
+  border-color:#78906a;
+  background:radial-gradient(circle at 50% 45%,rgba(196,164,106,.30),transparent 36%),radial-gradient(circle at 25% 75%,rgba(63,106,64,.48),transparent 44%),linear-gradient(145deg,#263b2b,#141b12 72%);
+  box-shadow:inset 0 0 35px #0008,0 8px 22px #0005,0 0 24px rgba(82,123,76,.12)
+}
+.music-art:before,.music-art:after{border-color:rgba(225,194,137,.34)}
+.music-art:after{border-color:rgba(196,83,68,.24)}
+.music-art-note{color:#f2e4c5;text-shadow:0 0 28px rgba(224,184,117,.64)}
+.music-overline,.music-queue-head{color:#d7b27a}
+.music-details h3{color:#fff0d9}
+.music-details>p{color:#c8b79d}
+.music-control,.music-play{border-color:#6d8059;background:#2a3e2a;color:#fff1d9}
+.music-play{background:linear-gradient(135deg,#5d8054,#36563b);border-color:#a8bd87}
+.music-control:hover,.music-play:hover{background:#6a8e5d;border-color:#e0c48f}
+.music-loop{color:#b8a77f}
+.music-progress-row,.music-volume-row{color:#b4a082}
+.music-progress-row input,.music-volume-row input,.music-float-volume input{accent-color:#dfb16d}
+.music-queue{border-left-color:#59402b;background:rgba(12,20,12,.18)}
+.music-queue-head{border-bottom-color:#59402b}
+.music-track-button{color:#ead8bd}
+.music-track-button:hover{background:rgba(67,105,65,.22);color:#fff2d9}
+.music-track-button[aria-current="true"]{background:linear-gradient(90deg,rgba(79,122,73,.32),rgba(139,52,47,.07));color:#f6e8cd}
+.music-track-button[aria-current="true"] .music-track-number,.music-track-status{color:#d6b478}
+.music-track-number{color:#a88f6a}
+.music-footnote{color:#b39d7f}
+.music-float-toggle{
+  border-color:#99a777!important;
+  background:linear-gradient(145deg,#638554,#315238)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.36),0 0 22px rgba(198,173,108,.16)
+}
+.music-float-toggle:hover{box-shadow:0 12px 32px #000b,0 0 0 7px rgba(194,162,97,.2)}
+.music-float-panel{
+  border-color:#788c65!important;
+  background:linear-gradient(145deg,#344a32,#1f2b1e)!important
+}
+.music-float-heading{color:#e7c48d}
+.music-float-track span{color:#d1bea1}
+.music-float-actions button{border-color:#8a744e;background:#443729;color:#fff0d9}
+.music-float-actions button:hover{background:#66503a;border-color:#d1ad72}
+.music-float-actions .music-float-play{background:#4c744c;border-color:#a5bc87}
+input[type=range]{accent-color:#d39a5b}
+button{accent-color:#d39a5b}
+::selection{background:#496b47;color:#fff4e3}
+
+/* Snow caps sit on the actual cards and panels, not just in the background. */
+.holiday-surface{position:relative;isolation:isolate}
+.holiday-snowcap{
+  position:absolute;z-index:8;pointer-events:none;top:-1px;left:0;right:0;height:17px;
+  background:linear-gradient(180deg,#fffef8 0%,#f8f5e9 46%,rgba(225,235,226,.94) 100%);
+  clip-path:polygon(0 0,100% 0,100% 53%,97% 65%,93% 55%,89% 82%,84% 64%,80% 90%,75% 69%,70% 82%,65% 59%,60% 76%,55% 61%,50% 78%,45% 62%,40% 82%,35% 62%,30% 77%,25% 60%,20% 78%,15% 57%,10% 72%,5% 56%,0 68%);
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.24));
+  opacity:.94
+}
+.holiday-snowcap:after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 12% 28%,#fff 0 1px,transparent 2px),radial-gradient(circle at 33% 17%,#fff 0 1px,transparent 2px),radial-gradient(circle at 59% 25%,#fff 0 1px,transparent 2px),radial-gradient(circle at 83% 18%,#fff 0 1px,transparent 2px);
+  opacity:.9
+}
+.holiday-surface>.holiday-snowcap{animation:holiday-snow-shimmer 5s ease-in-out infinite alternate}
+@keyframes holiday-snow-shimmer{from{opacity:.82}to{opacity:1}}
+
+/* Fine warm bulbs, little pine-green wire, and independent twinkle timing. */
+.holiday-lights{
+  position:absolute;z-index:9;left:0;right:0;top:0;height:28px;pointer-events:none;
+  display:block;overflow:visible
+}
+.holiday-lights:before{
+  content:"";position:absolute;left:1%;right:1%;top:8px;height:9px;
+  border-top:1.5px solid rgba(45,77,49,.95);border-radius:50%;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))
+}
+.holiday-bulb{
+  position:absolute;display:block;width:7px;height:10px;top:7px;border-radius:48% 48% 52% 52%;
+  background:var(--bulb,#f0cf88);box-shadow:0 0 4px var(--bulb,#f0cf88),0 0 10px var(--bulb,#f0cf88),0 0 18px color-mix(in srgb,var(--bulb,#f0cf88) 40%,transparent);
+  transform-origin:50% -5px;animation:holiday-twinkle 2.4s ease-in-out infinite alternate;
+  animation-delay:var(--delay,0s)
+}
+.holiday-bulb:before{
+  content:"";position:absolute;width:3px;height:4px;left:2px;top:-4px;border-radius:2px 2px 0 0;background:#3c5037
+}
+.holiday-bulb.red{--bulb:#e56b5f}.holiday-bulb.green{--bulb:#8dbb78}
+.holiday-bulb.gold{--bulb:#f5d48d}.holiday-bulb.ice{--bulb:#d9e8df}
+@keyframes holiday-twinkle{0%{opacity:.52;filter:brightness(.8);transform:scale(.88)}100%{opacity:1;filter:brightness(1.35);transform:scale(1.12)}}
+#holiday-garland{
+  position:fixed;z-index:10022;left:0;right:0;top:0;height:54px;pointer-events:none;
+  filter:drop-shadow(0 3px 5px rgba(0,0,0,.4))
+}
+#holiday-garland svg{position:absolute;inset:0;width:100%;height:50px;overflow:visible}
+#holiday-garland .holiday-bulb{width:8px;height:11px}
+#holiday-snowfall{
+  position:fixed;z-index:10020;inset:0;width:100%;height:100%;
+  pointer-events:none;display:block
+}
+#holiday-snowbank{
+  position:fixed;z-index:10021;left:0;right:0;bottom:0;height:24px;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 8% 105%,rgba(255,252,241,.7),transparent 38%),
+    radial-gradient(ellipse at 82% 105%,rgba(255,252,241,.58),transparent 34%),
+    linear-gradient(to top,rgba(244,244,229,.30),rgba(244,244,229,.12) 5px,transparent 100%);
+  filter:drop-shadow(0 -2px 5px rgba(240,236,216,.12))
+}
+.holiday-garland-host{position:relative}
+.holiday-garland-host>.holiday-lights{top:0}
+header.holiday-garland-host{padding-top:9px}
+.music-shell.holiday-garland-host{padding-top:0}
+.music-shell>.holiday-lights{top:1px}
+.editor-frame>.holiday-lights{top:1px}
+.intro-visual.holiday-garland-host{padding-top:11px}
+.holiday-ornament{
+  position:absolute;z-index:10;top:25px;right:17px;width:13px;height:17px;border-radius:48% 48% 52% 52%;
+  background:radial-gradient(circle at 33% 25%,rgba(255,255,255,.85),transparent 23%),linear-gradient(135deg,#d56a5e,#8f302d);
+  box-shadow:0 0 12px rgba(199,73,64,.35),inset -2px -3px 4px rgba(0,0,0,.24);
+  pointer-events:none
+}
+.holiday-ornament:before{content:"";position:absolute;left:5px;top:-5px;width:3px;height:5px;border:1px solid #d5b77c;border-bottom:0;border-radius:3px 3px 0 0}
+.holiday-ornament.green{background:radial-gradient(circle at 33% 25%,rgba(255,255,255,.85),transparent 23%),linear-gradient(135deg,#8eaf77,#315b38);box-shadow:0 0 12px rgba(100,156,92,.3),inset -2px -3px 4px rgba(0,0,0,.24)}
+.holiday-ornament.gold{background:radial-gradient(circle at 33% 25%,rgba(255,255,255,.85),transparent 23%),linear-gradient(135deg,#f1d58d,#a76b32);box-shadow:0 0 12px rgba(225,174,91,.35),inset -2px -3px 4px rgba(0,0,0,.24)}
+.holiday-pine-sprig{
+  position:absolute;z-index:7;right:11px;bottom:10px;color:#77936a;font-size:1.05rem;
+  text-shadow:0 0 9px rgba(114,154,103,.35);pointer-events:none;opacity:.85
+}
+footer.holiday-garland-host{padding-top:30px}
+.archive-strip{border-color:#685037;border-left-color:#66845a;background:linear-gradient(100deg,rgba(47,75,45,.32),rgba(49,34,22,.94) 48%,rgba(88,42,34,.18))}
+.archive-strip-label{color:#d6bb84}
+.archive-strip-label i{background:#b84e48;box-shadow:0 0 10px #b84e48}
+.archive-strip a{color:#e0b77e}
+.note{border-left-color:#66845a}
+.recent-note{border-color:#59402b;border-left-color:#64845a;background:linear-gradient(110deg,#302116,#21170f)}
+.recent-note span{color:#d8b77c}
+.recent-note p{color:#c1ad91}
+@media(max-width:800px){
+  .holiday-season-mark{font-size:.52rem}
+  .holiday-lights .holiday-bulb{width:6px;height:8px}
+  header.holiday-garland-host{padding-top:13px}
+}
+@media(max-width:560px){
+  #holiday-garland{height:43px}
+  #holiday-garland svg{height:41px}
+  #holiday-garland .holiday-bulb{width:6px;height:8px}
+  .holiday-snowcap{height:13px}
+  .holiday-ornament{right:10px;top:22px;width:10px;height:13px}
+  .holiday-season-mark{margin-bottom:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .holiday-surface>.holiday-snowcap,.holiday-bulb,.holiday-brand-spark{animation:none!important}
+  #holiday-snowfall{display:none}
+}
+
 </style>
 </head>
 <body class="startup-active">
+<div id="holiday-atmosphere" aria-hidden="true">
+  <canvas id="holiday-snowfall"></canvas>
+  <div id="holiday-snowbank"></div>
+  <div id="holiday-garland"></div>
+</div>
 <div class="startup-screen" id="startup-screen" role="status" aria-label="Entithyst studio intro">
   <div class="intro-grid" aria-hidden="true"></div><div class="intro-orbit intro-orbit-a"></div><div class="intro-orbit intro-orbit-b"></div>
   <div class="intro-content">
-    <div class="intro-top"><span class="intro-live"><i></i> ENTITHYST STUDIOS</span><span>INDEPENDENT VIDEO EDITOR <b>·</b> EST. CREATIVE</span></div>
+    <div class="intro-top"><span class="intro-live"><i></i> ENTITHYST STUDIOS</span><span>INDEPENDENT VIDEO EDITOR <b>·</b> WINTER 2026 / HOLIDAY EDITION</span></div>
     <div class="intro-center">
-      <div class="intro-copy"><div class="intro-eyebrow">THE NEXT FRAME STARTS HERE</div><div class="intro-logo">ENTI<span>THYST</span><i>.</i></div>
+      <div class="intro-copy"><div class="intro-eyebrow">WINTER 2026 · THE CHRISTMAS EDITION</div><div class="intro-logo">ENTI<span>THYST</span><i>.</i></div>
         <h1>Make every<br><em>second count.</em></h1>
         <p>Ideas, footage, sound and motion — shaped into videos people want to keep watching.</p>
-        <div class="intro-tags"><span>STORY</span><span>PACE</span><span>IMPACT</span></div>
+        <div class="intro-tags"><span>STORY</span><span>PACE</span><span>HOLIDAY MAGIC</span></div>
       </div>
       <div class="intro-visual">
         <div class="intro-visual-head"><span><i></i> EDIT SESSION / 001</span><span>LIVE PREVIEW</span></div>
@@ -779,12 +1085,12 @@ button{accent-color:#d39a5b}
         <div class="intro-visual-foot"><span>VIDEO / COLOR / SOUND</span><span>CRAFTED WITH INTENT</span></div>
       </div>
     </div>
-    <div class="intro-bottom"><div class="intro-progress-copy"><span id="startup-status">SETTING THE SCENE</span><span><b id="startup-percent">00</b>%</span></div><div class="intro-progress"><i id="startup-progress-fill"></i></div><div class="intro-bottom-foot"><span>YOUR NEXT PROJECT STARTS WITH AN IDEA</span><span id="startup-counter">00.0 / 3.0 SEC</span></div></div>
+    <div class="intro-bottom"><div class="intro-progress-copy"><span id="startup-status">SETTING THE SCENE</span><span><b id="startup-percent">00</b>%</span></div><div class="intro-progress"><i id="startup-progress-fill"></i></div><div class="intro-bottom-foot"><span>YOUR NEXT PROJECT STARTS WITH A LITTLE HOLIDAY MAGIC</span><span id="startup-counter">00.0 / 3.0 SEC</span></div></div>
   </div>
 </div>
 <div class="wrap">
 <header>
-  <div class="logo">ENTITHYST<span>.</span></div>
+  <div class="logo">ENTITHYST<span>.</span><i class="holiday-brand-spark" aria-hidden="true">✦</i></div>
   <nav><a href="#listening">Listening</a><a href="#recent">Recent styles</a><a href="#cod">Call of Duty</a><a href="#minecraft">Minecraft</a><a href="#channels">Channel archive</a><a href="#about">About</a></nav>
 </header>
 <aside class="archive-strip" role="note" aria-label="Portfolio archive notice">
@@ -795,6 +1101,7 @@ button{accent-color:#d39a5b}
 <main>
 <section class="hero" id="top">
   <div class="hero-copy">
+    <div class="holiday-season-mark"><span>✦</span> CHRISTMAS EDITION <span>✦</span></div>
     <div class="kicker">Independent video editor · DaVinci Resolve</div>
     <h1>YOUR IDEA.<br><span>MADE REAL.</span></h1>
     <p>Video edits and thumbnails shaped around your style, your audience, and the way you want your content to feel.</p>
@@ -928,7 +1235,7 @@ button{accent-color:#d39a5b}
 
 
 <section class="section music-section" id="listening">
-  <div class="section-head"><div><div class="eyebrow">The listening room · Background playlist</div><h2>Stay a little.</h2></div><p>Eight tracks · A continuous loop</p></div>
+  <div class="section-head"><div><div class="eyebrow">The listening room · Fireside playlist</div><h2>Stay a little.</h2></div><p>Eight tracks · A continuous loop</p></div>
   <div class="music-shell">
     <div class="music-now">
       <div class="music-art" aria-hidden="true"><span class="music-art-orbit"></span><span class="music-art-note">♫</span><span class="music-art-label">ENTITHYST<br>RADIO</span></div>
@@ -1041,11 +1348,11 @@ const startupStatus=document.getElementById('startup-status');
 const startupDuration=3000;
 const startupStart=performance.now();
 const startupPhases=[
-  [0,'SETTING THE SCENE'],
-  [600,'BUILDING THE FRAME'],
-  [1250,'SYNCING SOUND & MOTION'],
-  [1950,'REFINING THE DETAILS'],
-  [2600,'READY WHEN YOU ARE']
+  [0,'LIGHTING THE CABIN'],
+  [600,'STRINGING THE LIGHTS'],
+  [1250,'SETTING THE SNOW'],
+  [1950,'WARMING THE WORKSPACE'],
+  [2600,'WINTER EDITION READY']
 ];
 function finishStartup(){
   if(!startupScreen || startupScreen.classList.contains('is-complete'))return;
@@ -1241,6 +1548,146 @@ document.addEventListener('keydown',e=>{
   document.addEventListener('pointerdown',attemptAutoplay,{once:true,capture:true});
   document.addEventListener('keydown',attemptAutoplay,{once:true,capture:true});
   window.addEventListener('pageshow',()=>{if(!audio.paused)return;attemptAutoplay();});
+})();
+
+
+/* ---------- Christmas atmosphere: snow, snow caps, lights and ornaments ---------- */
+(()=>{
+  const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas=document.getElementById('holiday-snowfall');
+  const garland=document.getElementById('holiday-garland');
+  if(!canvas||!garland)return;
+  const ctx=canvas.getContext('2d',{alpha:true});
+  if(!ctx)return;
+  let width=0,height=0,dpr=1,flakes=[],raf=0,lastFrame=0;
+  const rand=(min,max)=>Math.random()*(max-min)+min;
+
+  function resizeSnow(){
+    width=window.innerWidth;height=window.innerHeight;
+    dpr=Math.min(window.devicePixelRatio||1,1.6);
+    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+    canvas.style.width=width+'px';canvas.style.height=height+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const count=Math.max(55,Math.min(190,Math.round(width*height/10500)));
+    flakes=Array.from({length:count},()=>({
+      x:rand(0,width),y:rand(0,height),r:rand(.65,2.55),
+      speed:rand(.38,1.85),drift:rand(-.36,.36),phase:rand(0,Math.PI*2),
+      sway:rand(.25,1.35),alpha:rand(.28,.88),spin:rand(-.015,.015)
+    }));
+    drawSnow(0,false);
+  }
+  function drawSnow(time,animate){
+    ctx.clearRect(0,0,width,height);
+    const t=time*.001;
+    for(const f of flakes){
+      if(animate){
+        f.y+=f.speed;
+        f.x+=f.drift+Math.sin(t*f.sway+f.phase)*.24;
+        f.phase+=f.spin;
+        if(f.y>height+8){f.y=-8;f.x=rand(0,width);}
+        if(f.x>width+8)f.x=-8;
+        if(f.x<-8)f.x=width+8;
+      }
+      ctx.beginPath();
+      ctx.fillStyle='rgba(255,250,240,'+f.alpha+')';
+      ctx.shadowColor='rgba(255,249,232,.72)';
+      ctx.shadowBlur=f.r>1.7?7:3;
+      ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+      ctx.fill();
+    }
+    ctx.shadowBlur=0;
+    if(animate)raf=requestAnimationFrame(tickSnow);
+  }
+  function tickSnow(time){
+    if(document.hidden){raf=0;return;}
+    if(time-lastFrame>12){drawSnow(time,true);lastFrame=time;}
+    else raf=requestAnimationFrame(tickSnow);
+  }
+  resizeSnow();
+  if(!reduceMotion)raf=requestAnimationFrame(tickSnow);
+  window.addEventListener('resize',resizeSnow,{passive:true});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}
+    else if(!reduceMotion&&!raf)raf=requestAnimationFrame(tickSnow);
+  });
+
+  // Draw a softly sagging cable, then hang individually glowing bulbs from it.
+  function buildTopGarland(){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 1000 50');svg.setAttribute('preserveAspectRatio','none');
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d','M 0 3 Q 500 69 1000 3');
+    path.setAttribute('fill','none');path.setAttribute('stroke','#28452f');
+    path.setAttribute('stroke-width','3');path.setAttribute('stroke-linecap','round');
+    svg.appendChild(path);garland.appendChild(svg);
+    const count=25,colors=['red','green','gold','ice'];
+    for(let i=0;i<count;i++){
+      const t=i/(count-1),bulb=document.createElement('i');
+      bulb.className='holiday-bulb '+colors[i%colors.length];
+      bulb.style.left=(t*100)+'%';
+      bulb.style.top=(3+34*Math.sin(Math.PI*t))+'px';
+      bulb.style.setProperty('--delay',(-rand(0,2.4)).toFixed(2)+'s');
+      garland.appendChild(bulb);
+    }
+  }
+  buildTopGarland();
+
+  function addLights(target,count=9){
+    if(!target||target.querySelector(':scope > .holiday-lights'))return;
+    target.classList.add('holiday-garland-host');
+    const strand=document.createElement('div');
+    strand.className='holiday-lights';strand.setAttribute('aria-hidden','true');
+    const colors=['red','green','gold','ice'];
+    for(let i=0;i<count;i++){
+      const bulb=document.createElement('i');
+      bulb.className='holiday-bulb '+colors[i%colors.length];
+      bulb.style.left=(4+(92/(Math.max(1,count-1)))*i)+'%';
+      bulb.style.top=(7+Math.sin(i*.8)*2.4)+'px';
+      bulb.style.setProperty('--delay',(-rand(0,2.2)).toFixed(2)+'s');
+      strand.appendChild(bulb);
+    }
+    target.appendChild(strand);
+  }
+  function addSnowCap(target){
+    if(!target||target.querySelector(':scope > .holiday-snowcap'))return;
+    target.classList.add('holiday-surface');
+    const cap=document.createElement('span');
+    cap.className='holiday-snowcap';cap.setAttribute('aria-hidden','true');
+    target.insertBefore(cap,target.firstChild);
+  }
+  function addOrnament(target,index){
+    if(!target||target.querySelector(':scope > .holiday-ornament'))return;
+    const ornament=document.createElement('span');
+    ornament.className='holiday-ornament '+(['','green','gold'][index%3]);
+    ornament.setAttribute('aria-hidden','true');
+    target.appendChild(ornament);
+  }
+
+  const snowTargets=[
+    '.project-card','.style-card','.channel-card','.about-panel','.music-shell',
+    '.note','.archive-strip','.welcome-panel','.editor-frame','.studio-wall',
+    '.intro-visual','.recent-note'
+  ];
+  document.querySelectorAll(snowTargets.join(',')).forEach(addSnowCap);
+
+  const lightTargets=[
+    ['header',16],['.studio-wall',13],['.editor-frame',11],['.music-shell',17],
+    ['.intro-visual',11],['.welcome-panel',13],['footer',16],
+    ['.section-head',9],['.project-card',8],['.style-card',8],
+    ['.channel-card',8],['.about-panel',9],['.archive-strip',13]
+  ];
+  lightTargets.forEach(([selector,count])=>document.querySelectorAll(selector).forEach(el=>addLights(el,count)));
+
+  ['.music-art','.editor-frame','.welcome-panel'].forEach((selector,groupIndex)=>{
+    document.querySelectorAll(selector).forEach((el,index)=>addOrnament(el,index+groupIndex));
+  });
+  document.querySelectorAll('.about-panel,.music-shell').forEach(el=>{
+    if(!el.querySelector(':scope > .holiday-pine-sprig')){
+      const sprig=document.createElement('span');
+      sprig.className='holiday-pine-sprig';sprig.textContent='✦  ❧';
+      sprig.setAttribute('aria-hidden','true');el.appendChild(sprig);
+    }
+  });
 })();
 
 </script>
