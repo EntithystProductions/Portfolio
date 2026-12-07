@@ -555,6 +555,49 @@ body.startup-active{overflow:hidden}
 @media(max-height:760px) and (min-width:621px){.intro-center{padding:35px 0 27px;gap:38px}.intro-copy h1{font-size:4.4rem}.intro-screen{height:205px}.intro-content{width:min(1020px,calc(100% - 64px))}}
 @media(prefers-reduced-motion:reduce){.intro-visual,.intro-screen img,.intro-playhead{animation:none}}
 
+
+/* ---------- portfolio listening room ---------- */
+.music-section{scroll-margin-top:28px}
+.music-shell{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(270px,.85fr);gap:0;overflow:hidden;border:1px solid #393047;border-radius:14px;background:linear-gradient(125deg,#17131f,#100f16 65%,#15111d);box-shadow:0 18px 42px rgba(0,0,0,.2)}
+.music-now{display:flex;align-items:center;gap:25px;padding:27px}
+.music-art{position:relative;flex:0 0 148px;aspect-ratio:1;border:1px solid #665083;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(180,145,255,.36),transparent 36%),radial-gradient(circle at 25% 75%,rgba(111,62,155,.42),transparent 44%),linear-gradient(145deg,#262033,#0c0b11 72%);box-shadow:inset 0 0 35px #0008,0 8px 22px #0005}
+.music-art:before,.music-art:after{content:"";position:absolute;width:76%;height:76%;border:1px solid rgba(202,174,255,.34);border-radius:50%;transform:rotate(-28deg) scaleX(.72)}
+.music-art:after{width:54%;height:54%;border-color:rgba(202,174,255,.2);transform:rotate(42deg) scaleX(.72)}
+.music-art-orbit{position:absolute;width:110%;height:34%;border:1px solid rgba(205,180,255,.36);border-radius:50%;transform:rotate(-42deg)}
+.music-art-note{z-index:1;color:#e6d9ff;font-size:3.2rem;text-shadow:0 0 28px #a78bfa}
+.music-art-label{position:absolute;left:12px;bottom:10px;color:#b9a8d5;font-size:.48rem;font-weight:800;letter-spacing:.18em;line-height:1.5}
+.music-details{flex:1;min-width:0}
+.music-overline,.music-queue-head{display:flex;align-items:center;gap:8px;color:#a994d2;font-size:.61rem;font-weight:800;letter-spacing:.15em}
+.music-overline i{width:6px;height:6px;border-radius:50%;background:#b69aff;box-shadow:0 0 10px #a78bfa}
+.music-details h3{margin:9px 0 1px;font-size:clamp(1.35rem,2.5vw,1.9rem);letter-spacing:-.045em}
+.music-details>p{margin:0;color:#a9a1b5;font-size:.84rem}
+.music-controls{display:flex;align-items:center;gap:11px;margin:18px 0 14px}
+.music-control,.music-play{display:grid;place-items:center;border:1px solid #4b3b60;background:#211a2b;color:#eee7fb;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.music-control{width:35px;height:35px;border-radius:50%;font-size:.82rem}
+.music-play{width:43px;height:43px;border-radius:50%;font-size:1rem;padding-left:3px;background:linear-gradient(135deg,#7956ae,#503477);border-color:#a88ad6;box-shadow:0 5px 16px #0005}
+.music-control:hover,.music-play:hover{background:#67478f;border-color:#c3a8ff;transform:translateY(-1px)}
+.music-loop{margin-left:5px;color:#9c8bb7;font-size:.58rem;font-weight:800;letter-spacing:.12em}
+.music-progress-row{display:grid;grid-template-columns:34px minmax(60px,1fr) 34px;align-items:center;gap:9px;color:#8c8499;font: .62rem ui-monospace,monospace}
+.music-progress-row input,.music-volume-row input{width:100%;accent-color:#ad8bf2;cursor:pointer}
+.music-volume-row{display:flex;align-items:center;gap:12px;margin-top:9px;color:#81788e;font-size:.55rem;font-weight:800;letter-spacing:.13em}
+.music-volume-row input{max-width:120px}
+.music-queue{border-left:1px solid #30283b;padding:22px 20px;background:rgba(7,6,11,.18)}
+.music-queue-head{justify-content:space-between;padding-bottom:12px;border-bottom:1px solid #30283b;color:#92879f;font-size:.56rem}
+.music-tracklist{list-style:none;margin:0;padding:5px 0 0;max-height:270px;overflow:auto}
+.music-tracklist li{margin:0}
+.music-track-button{display:flex;width:100%;align-items:center;gap:10px;padding:8px 7px;border:0;border-radius:5px;background:transparent;color:#bcb4c9;text-align:left;cursor:pointer;transition:background .18s,color .18s}
+.music-track-button:hover{background:#211a2c;color:#fff}
+.music-track-button[aria-current="true"]{background:linear-gradient(90deg,rgba(126,86,177,.25),rgba(126,86,177,.04));color:#e9ddff}
+.music-track-number{width:17px;flex:0 0 17px;color:#81768f;font: .61rem ui-monospace,monospace}
+.music-track-button[aria-current="true"] .music-track-number{color:#c2a5ff}
+.music-track-name{min-width:0;flex:1}
+.music-track-name strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.73rem;font-weight:700}
+.music-track-name small{display:block;margin-top:1px;color:#847b91;font-size:.62rem}
+.music-track-status{color:#b99bfa;font-size:.65rem}
+.music-footnote{margin:10px 2px 0;color:#827a8d;font-size:.68rem}
+@media(max-width:720px){.music-shell{grid-template-columns:1fr}.music-queue{border-left:0;border-top:1px solid #30283b}.music-tracklist{max-height:230px}}
+@media(max-width:480px){.music-now{align-items:flex-start;gap:15px;padding:18px}.music-art{flex-basis:92px}.music-art-note{font-size:2.4rem}.music-controls{margin:13px 0}.music-loop{font-size:.5rem}.music-details h3{font-size:1.25rem}}
+
 </style>
 </head>
 <body class="startup-active">
@@ -581,7 +624,7 @@ body.startup-active{overflow:hidden}
 <div class="wrap">
 <header>
   <div class="logo">ENTITHYST<span>.</span></div>
-  <nav><a href="#recent">Recent styles</a><a href="#cod">Call of Duty</a><a href="#minecraft">Minecraft</a><a href="#channels">Channel archive</a><a href="#about">About</a></nav>
+  <nav><a href="#listening">Listening</a><a href="#recent">Recent styles</a><a href="#cod">Call of Duty</a><a href="#minecraft">Minecraft</a><a href="#channels">Channel archive</a><a href="#about">About</a></nav>
 </header>
 <aside class="archive-strip" role="note" aria-label="Portfolio archive notice">
   <span class="archive-strip-label"><i aria-hidden="true"></i> PORTFOLIO ARCHIVE</span>
@@ -721,6 +764,35 @@ body.startup-active{overflow:hidden}
       </article></div>
 </section>
 
+
+
+<section class="section music-section" id="listening">
+  <div class="section-head"><div><div class="eyebrow">The listening room · Background playlist</div><h2>Stay a little.</h2></div><p>Eight tracks · A continuous loop</p></div>
+  <div class="music-shell">
+    <div class="music-now">
+      <div class="music-art" aria-hidden="true"><span class="music-art-orbit"></span><span class="music-art-note">♫</span><span class="music-art-label">ENTITHYST<br>RADIO</span></div>
+      <div class="music-details">
+        <span class="music-overline"><i></i> NOW PLAYING</span>
+        <h3 id="music-title">Linger</h3>
+        <p id="music-artist">Södermalm Strand</p>
+        <div class="music-controls">
+          <button class="music-control" id="music-prev" type="button" aria-label="Previous track">⏮</button>
+          <button class="music-play" id="music-toggle" type="button" aria-label="Play playlist">▶</button>
+          <button class="music-control" id="music-next" type="button" aria-label="Next track">⏭</button>
+          <span class="music-loop" title="Playlist repeats automatically">↻ LOOP ON</span>
+        </div>
+        <div class="music-progress-row"><span id="music-current">0:00</span><input id="music-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek through current track"><span id="music-duration">0:00</span></div>
+        <div class="music-volume-row"><span>VOLUME</span><input id="music-volume" type="range" min="0" max="1" value=".75" step=".01" aria-label="Volume"></div>
+      </div>
+    </div>
+    <div class="music-queue">
+      <div class="music-queue-head"><span>UP NEXT / PLAYLIST</span><span>08 TRACKS</span></div>
+      <ol id="music-tracklist" class="music-tracklist"></ol>
+    </div>
+    <audio id="portfolio-audio" preload="none"></audio>
+  </div>
+  <p class="music-footnote">Press play to start. Your browser may block sound until you interact with the player.</p>
+</section>
 
 <section class="section recent-section" id="recent">
   <div class="section-head"><div><div class="eyebrow">Current direction · Editing showcase</div><h2>Recent editing styles</h2></div><p>Formats and techniques I'm developing</p></div>
@@ -889,6 +961,81 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();closeButton.focus();
   }
 });
+
+/* ---------- eight-track portfolio playlist ---------- */
+(()=>{
+  const tracks=[{"title":"Linger","artist":"Södermalm Strand","url":"https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621216/Sodermalm_Strand_-_Linger_SPOTISAVER.mp3"},{"title":"Watch the Cars Pass","artist":"Norris Walker Trio","url":"https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621199/Norris_Walker_Trio_-_Watch_the_cars_pass_SPOTISAVER.mp3"},{"title":"In Town for the Day","artist":"The Holly Molly Trio","url":"https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621394/The_Holly_Molly_Trio_-_In_Town_for_the_Day_SPOTISAVER.mp3"},{"title":"Let’s Take 5","artist":"Newington Green","url":"https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621382/Newington_Green_-_Let_s_Take_5_SPOTISAVER.mp3"},{"title":"Settle Back","artist":"Autumn Steps","url":"https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621355/Autumn_Steps_-_Settle_back_SPOTISAVER.mp3"},{"title":"Quietly Yours","artist":"Billie Shaw","url":"https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621366/Billie_Shaw_-_Quietly_Yours_SPOTISAVER.mp3"},{"title":"A Small Thing Again","artist":"Midnight Trio","url":"https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621376/Midnight_Trio_-_A_Small_Thing_Again_SPOTISAVER.mp3"},{"title":"Nocturne in Blue","artist":"The Low Light Trio","url":"https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621400/The_Low_Light_Trio_-_Nocturne_in_Blue_SPOTISAVER.mp3"}];
+  const audio=document.getElementById('portfolio-audio');
+  const playButton=document.getElementById('music-toggle');
+  const prevButton=document.getElementById('music-prev');
+  const nextButton=document.getElementById('music-next');
+  const title=document.getElementById('music-title');
+  const artist=document.getElementById('music-artist');
+  const list=document.getElementById('music-tracklist');
+  const seek=document.getElementById('music-seek');
+  const currentTime=document.getElementById('music-current');
+  const duration=document.getElementById('music-duration');
+  const volume=document.getElementById('music-volume');
+  if(!audio||!playButton||!list)return;
+  let index=0, seeking=false;
+  const formatTime=value=>{if(!Number.isFinite(value)||value<0)return '0:00';const m=Math.floor(value/60),s=Math.floor(value%60);return m+':'+String(s).padStart(2,'0');};
+  function renderList(){
+    list.innerHTML='';
+    tracks.forEach((track,i)=>{
+      const li=document.createElement('li');
+      const button=document.createElement('button');
+      button.type='button';button.className='music-track-button';button.setAttribute('aria-current',i===index?'true':'false');
+      const number=document.createElement('span');number.className='music-track-number';number.textContent=String(i+1).padStart(2,'0');
+      const name=document.createElement('span');name.className='music-track-name';
+      const strong=document.createElement('strong');strong.textContent=track.title;
+      const small=document.createElement('small');small.textContent=track.artist;
+      name.append(strong,small);
+      const status=document.createElement('span');status.className='music-track-status';status.textContent=i===index&&!audio.paused?'♫':'';
+      button.append(number,name,status);
+      button.addEventListener('click',()=>loadTrack(i,true));
+      li.append(button);list.append(li);
+    });
+  }
+  function loadTrack(nextIndex,autoplay){
+    index=(nextIndex+tracks.length)%tracks.length;
+    const track=tracks[index];
+    audio.src=track.url;
+    title.textContent=track.title;
+    artist.textContent=track.artist;
+    currentTime.textContent='0:00';duration.textContent='0:00';seek.value='0';
+    renderList();
+    if(autoplay){
+      const result=audio.play();
+      if(result&&typeof result.catch==='function')result.catch(()=>{playButton.textContent='▶';playButton.setAttribute('aria-label','Play playlist');});
+    }
+  }
+  function updatePlayState(){
+    const playing=!audio.paused;
+    playButton.textContent=playing?'Ⅱ':'▶';
+    playButton.setAttribute('aria-label',playing?'Pause playlist':'Play playlist');
+    renderList();
+  }
+  playButton.addEventListener('click',()=>{
+    if(!audio.src)loadTrack(index,false);
+    if(audio.paused){const result=audio.play();if(result&&result.catch)result.catch(()=>{});}
+    else audio.pause();
+  });
+  prevButton.addEventListener('click',()=>loadTrack(index-1,true));
+  nextButton.addEventListener('click',()=>loadTrack(index+1,true));
+  audio.addEventListener('ended',()=>loadTrack(index+1,true));
+  audio.addEventListener('play',updatePlayState);
+  audio.addEventListener('pause',updatePlayState);
+  audio.addEventListener('loadedmetadata',()=>{duration.textContent=formatTime(audio.duration);});
+  audio.addEventListener('timeupdate',()=>{
+    if(!seeking){currentTime.textContent=formatTime(audio.currentTime);if(Number.isFinite(audio.duration)&&audio.duration>0)seek.value=String(Math.round(audio.currentTime/audio.duration*1000));}
+  });
+  seek.addEventListener('input',()=>{seeking=true;if(Number.isFinite(audio.duration)&&audio.duration>0){const t=Number(seek.value)/1000*audio.duration;currentTime.textContent=formatTime(t);}});
+  seek.addEventListener('change',()=>{if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=Number(seek.value)/1000*audio.duration;seeking=false;});
+  volume.addEventListener('input',()=>{audio.volume=Number(volume.value);});
+  audio.volume=Number(volume.value);
+  loadTrack(0,false);
+})();
+
 </script>
 </body>
 </html>
