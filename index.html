@@ -1159,6 +1159,43 @@ footer.holiday-garland-host{padding-top:30px}
 header .holiday-snowcap{height:12px}
 footer .holiday-snowcap{height:13px}
 
+
+/* Responsive cleanup for narrow screens and full-length video cards. */
+.full-video-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%}
+.full-video-grid .project-card{min-width:0;width:100%}
+@media(max-width:620px){
+  html,body{max-width:100%;overflow-x:hidden}
+  .wrap{width:calc(100% - 32px);max-width:100%}
+  header{min-width:0}
+  nav{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+  .section-head{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+  .section-head>p{margin:0;max-width:100%;font-size:.76rem;line-height:1.5}
+  .section-head h2{font-size:clamp(1.55rem,7vw,2rem);line-height:1.12;overflow-wrap:anywhere}
+  .grid,.full-video-grid{grid-template-columns:minmax(0,1fr);gap:14px;width:100%}
+  .project-card{width:100%;min-width:0}
+  .video-thumb{width:100%;aspect-ratio:16/9}
+  .video-thumb img{width:100%;height:100%;object-fit:cover}
+  .card-copy{padding:13px 14px 15px}
+  .card-copy h3{font-size:1rem;overflow-wrap:anywhere}
+  .card-copy p{font-size:.78rem;line-height:1.55}
+  .hero{min-width:0}
+  .hero-copy{min-width:0}
+  .hero h1{font-size:clamp(2.45rem,12vw,3.5rem);overflow-wrap:normal}
+  .editor-wrap{width:100%;min-width:0}
+  .editor-content{grid-template-columns:minmax(0,1fr) 58px;gap:6px}
+  .media-bin{min-width:0}
+  .bin-item span{font-size:.38rem}
+  .timeline-head{font-size:.46rem}
+  .about-panel{min-width:0}
+}
+@media(max-width:380px){
+  .wrap{width:calc(100% - 26px)}
+  .editor-content{grid-template-columns:minmax(0,1fr) 48px;padding:6px;gap:5px}
+  .editor-bar{padding:0 9px;font-size:.52rem}
+  .timeline-panel{margin:0 6px 6px}
+  .play{width:42px;height:42px}
+}
+
 </style>
 </head>
 <body class="startup-active">
@@ -1334,30 +1371,30 @@ footer .holiday-snowcap{height:13px}
 
 
 <section class="section featured-video-section" id="featured-video">
-  <div class="section-head"><div><div class="eyebrow">From the main channel · YouTube</div><h2>Featured Entithyst video</h2></div><p>Watch without leaving the portfolio</p></div>
-  <div class="grid" style="grid-template-columns:minmax(0,760px)">
+  <div class="section-head"><div><div class="eyebrow">FULL-LENGTH UPLOADS · MY CHANNELS</div><h2>Full videos made by me</h2></div><p>Complete videos, not short snippets</p></div>
+  <div class="grid full-video-grid">
     <article class="project-card">
-      <button class="video-thumb" type="button" data-youtube="PqGmBqRENEA" aria-label="Play featured Entithyst YouTube video">
-        <img src="https://img.youtube.com/vi/PqGmBqRENEA/hqdefault.jpg" alt="Thumbnail for the featured Entithyst YouTube video" loading="lazy">
+      <button class="video-thumb" type="button" data-youtube="PqGmBqRENEA" aria-label="Play full video made by me">
+        <img src="https://img.youtube.com/vi/PqGmBqRENEA/hqdefault.jpg" alt="Thumbnail for a full video made by me" loading="lazy">
         <span class="play">▶</span>
         <span class="duration">YOUTUBE</span>
       </button>
       <div class="card-copy">
-        <div class="eyebrow">ENTITHYST EXTRAS · FEATURED VIDEO</div>
-        <h3>Featured upload</h3>
-        <p>Watch this video without leaving the Entithyst portfolio.</p>
+        <div class="eyebrow">ENTITHYST EXTRAS · FULL VIDEO</div>
+        <h3>Full video 01</h3>
+        <p>Full-length video created by me.</p>
       </div>
     </article>
     <article class="project-card">
-      <button class="video-thumb" type="button" data-youtube="0GW0oSgiGRw" aria-label="Play featured YouTube video">
-        <img src="https://img.youtube.com/vi/0GW0oSgiGRw/hqdefault.jpg" alt="Thumbnail for featured YouTube video" loading="lazy">
+      <button class="video-thumb" type="button" data-youtube="0GW0oSgiGRw" aria-label="Play second full video made by me">
+        <img src="https://img.youtube.com/vi/0GW0oSgiGRw/hqdefault.jpg" alt="Thumbnail for another full video made by me" loading="lazy">
         <span class="play">▶</span>
         <span class="duration">YOUTUBE</span>
       </button>
       <div class="card-copy">
-        <div class="eyebrow">YOUTUBE · FEATURED VIDEO</div>
-        <h3>Featured upload</h3>
-        <p>Watch this video without leaving the Entithyst portfolio.</p>
+        <div class="eyebrow">MY YOUTUBE CHANNEL · FULL VIDEO</div>
+        <h3>Full video 02</h3>
+        <p>Full-length video created by me.</p>
       </div>
     </article>
   </div>
