@@ -1474,6 +1474,84 @@ button:hover,.text-link:hover{filter:brightness(1.08)}
   .holiday-bulb,.logo .holiday-brand-spark{animation:none!important}
 }
 
+
+/* ---------- correction pass: remove leftover amber and purple surfaces ---------- */
+html,html body{
+  background:#111711!important;
+  background-image:
+    radial-gradient(ellipse at 12% 4%,rgba(191,55,68,.18),transparent 36%),
+    radial-gradient(ellipse at 88% 34%,rgba(59,125,69,.18),transparent 38%),
+    linear-gradient(180deg,#172018 0%,#111711 48%,#171313 100%)!important;
+}
+body:before{
+  opacity:.14!important;
+  background-image:
+    repeating-linear-gradient(2deg,transparent 0 16px,rgba(230,244,228,.025) 17px,transparent 18px 42px),
+    repeating-linear-gradient(92deg,transparent 0 34px,rgba(196,71,82,.018) 35px,transparent 36px 70px)!important;
+}
+body:after{background:radial-gradient(ellipse at 50% 0%,rgba(90,145,91,.12),transparent 58%)!important}
+body,body p,body li{color:#eeeae2}
+.wrap{background:transparent!important}
+.studio-wall{
+  background:linear-gradient(135deg,#31583a 0%,#202a20 25%,#1b211a 70%,#71333b 100%)!important;
+  border-color:#5a805b!important;
+  box-shadow:0 28px 75px rgba(0,0,0,.48),0 0 42px rgba(70,126,75,.16)!important;
+}
+.studio-wall:before{
+  background:linear-gradient(180deg,rgba(255,253,248,.18),rgba(255,253,248,0) 26%,rgba(0,0,0,.18))!important;
+}
+.studio-wall:after{
+  background:radial-gradient(ellipse at 50% 10%,rgba(210,235,211,.13),transparent 60%)!important;
+}
+.wall-wood,.wall-panel,.wall-plank{background-color:#27372a!important;border-color:#476b4b!important}
+.wall-led-top,.wall-led-side{background:linear-gradient(90deg,transparent,#c44752 18%,#fffdf8 50%,#5eaa70 82%,transparent)!important}
+.editor-frame,.editor-window,.editor-content,.preview-panel,.media-bin,.creator-frame,.creator-window,.cinema-frame,.motion-frame,.game-frame,.doc-frame,.vertical-frame{
+  background:linear-gradient(145deg,#293b2b 0%,#20271f 48%,#382126 100%)!important;
+  border-color:#567a56!important;
+}
+.editor-bar,.timeline-head,.bin-title,.preview-label{
+  background:linear-gradient(100deg,#344b34,#382126)!important;
+  color:#f1eee7!important;border-color:#5c805b!important;
+}
+.bin-item,.bin-item span,.track,.track-label,.track-line,.intro-timeline{
+  background-color:#1d281e!important;border-color:#4b704e!important;color:#e8eee5!important;
+}
+.timeline-panel,.timeline-ruler{
+  background:linear-gradient(120deg,#253628,#2b2020)!important;
+  border-color:#577858!important;
+}
+.track-clip{background:linear-gradient(90deg,#a63c49,#d65d66)!important;border-left-color:#fffdf8!important}
+.track-clip.alt{background:linear-gradient(90deg,#315d3b,#60966a)!important;border-left-color:#b9dfbd!important}
+.track-clip.short{background:linear-gradient(90deg,#6e3038,#a84b53)!important;border-left-color:#e7a5a8!important}
+.project-card,.style-card,.channel-card,.about-panel,.note,.archive-strip,.recent-note,.service-note,.welcome-panel,.modal-inner,.music-shell,.music-now,.music-queue,.music-float-panel,.intro-visual,.section-head{
+  background:linear-gradient(145deg,rgba(43,61,43,.97) 0%,rgba(30,39,30,.98) 52%,rgba(54,31,35,.98) 100%)!important;
+  border-color:#567957!important;
+  color:#f1eee7!important;
+}
+.style-art,.channel-art,.video-thumb,.project-card .video-thumb,.preview-panel{
+  background:linear-gradient(135deg,#29432e,#1b241d 54%,#45242a)!important;
+  border-color:#5a805b!important;
+}
+.project-card p,.style-card p,.channel-card p,.about-panel p,.note p,.archive-strip p,.recent-note p,.welcome-panel p,.music-shell p{
+  color:#d1d8cd!important;
+}
+.tags span,.intro-tags span{
+  background:linear-gradient(100deg,rgba(190,61,74,.2),rgba(67,132,78,.22))!important;
+  border-color:#668668!important;color:#eaf0e6!important;
+}
+.modal{background:rgba(7,12,8,.94)!important}
+.welcome-backdrop{background:rgba(7,12,8,.9)!important}
+.welcome-callout{background:linear-gradient(110deg,#293c2c,#382126)!important;border-color:#668668!important}
+.welcome-continue{background:linear-gradient(110deg,#c44752 0%,#477d4e 100%)!important;color:#fffdf8!important}
+.music-control,.music-play,.music-float-actions button{
+  background:linear-gradient(110deg,#a93e49,#386e44)!important;
+  border-color:#80a980!important;color:#fffdf8!important;
+}
+.music-queue{border-left-color:#557557!important}
+#listening{background:radial-gradient(ellipse at 18% 30%,rgba(65,130,77,.14),transparent 56%),radial-gradient(ellipse at 82% 65%,rgba(180,55,67,.12),transparent 58%)!important}
+#listening:before,#listening:after{background-image:none!important}
+::selection{background:#c44752!important;color:#fffdf8!important}
+
 </style>
 </head>
 <body class="startup-active">
