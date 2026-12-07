@@ -1063,6 +1063,89 @@ footer.holiday-garland-host{padding-top:30px}
 
 /* Keep the floating music button clear of the decorative snowfall overlay. */
 .music-float{z-index:10023}
+
+/* Winter-polished opening sequence: warm cabin wood and pine-green accents. */
+.startup-screen{
+  background:
+    radial-gradient(ellipse at 78% 14%,rgba(171,121,62,.24),transparent 38%),
+    radial-gradient(ellipse at 8% 88%,rgba(57,99,60,.22),transparent 38%),
+    linear-gradient(135deg,#21170f 0%,#100d09 52%,#21170f 100%);
+}
+.startup-screen:before{
+  opacity:.17;
+  background:repeating-linear-gradient(2deg,transparent 0 16px,rgba(226,179,112,.06) 17px,transparent 18px 42px);
+}
+.intro-grid{opacity:.075;background-image:linear-gradient(rgba(235,211,170,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(235,211,170,.05) 1px,transparent 1px)}
+.intro-orbit{border-color:rgba(180,143,91,.14)}
+.intro-orbit-a{box-shadow:0 0 100px rgba(184,130,66,.11)}
+.intro-top{border-bottom-color:#5e472e;color:#b39b79}
+.intro-live{color:#f0dfc2}
+.intro-live i{background:#7fa174;box-shadow:0 0 13px #86ac79}
+.intro-top b{color:#d4ad70}
+.intro-eyebrow{color:#d8b77c}
+.intro-logo span{color:#d6b176}
+.intro-logo i{color:#91a77d}
+.intro-copy h1 em{
+  background:linear-gradient(100deg,#f2d8a7,#d4aa69 55%,#88a17c);
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.intro-copy p{color:#c8b79e}
+.intro-tags span{border-color:#65724e;color:#e0c38d;background:rgba(53,78,48,.15)}
+.intro-visual{
+  border-color:#8a6944;
+  background:linear-gradient(145deg,#49321f,#160f0a 40%,#302014);
+  box-shadow:0 30px 90px #000a,0 0 65px rgba(160,111,59,.13)
+}
+.intro-visual-head,.intro-visual-foot{color:#b49c78}
+.intro-visual-head span:first-child{color:#ead7b6}
+.intro-visual-head i{background:#86a174}
+.intro-screen{border-color:#75563a}
+.intro-screen-overlay{background:linear-gradient(115deg,#09070c99,transparent 48%,#17301b40),linear-gradient(0deg,#08070ccc,transparent 40%)}
+.intro-frame-label{color:#fff0d5}
+.intro-timecode{color:#f0d6a5}
+.intro-focus{border-color:#e6c99044}
+.intro-ruler{color:#ac9878}
+.intro-timeline{background:#1c140d}
+.intro-track i{background:linear-gradient(90deg,#476544,#a5b17a)}
+.intro-track i:nth-child(2n){background:linear-gradient(90deg,#70402d,#bd8852)}
+.intro-track-b i{background:#6f8c61}
+.intro-playhead{background:#f0d7a2;box-shadow:0 0 9px #e8bd79}
+.intro-bottom{border-top-color:#5e472e}
+.intro-progress-copy,.intro-bottom-foot{color:#b5a080}
+.intro-progress-copy b{color:#f0d7a2}
+.intro-progress{background:#37281b}
+.intro-progress i{background:linear-gradient(90deg,#466b49,#d8b16d,#ad5142);box-shadow:0 0 12px #d5aa66}
+.startup-screen .holiday-lights{top:0}
+
+/* Make the snow itself look settled on artwork and chrome, not only containers. */
+.section-head,.video-thumb,.style-art,.channel-art,.preview-panel,.editor-window,
+.timeline-panel,.welcome-callout,.music-float-panel{position:relative}
+.music-float-panel{overflow:hidden}
+.music-float-panel .holiday-lights{top:0}
+.music-float-panel .holiday-snowcap{height:13px}
+.video-thumb .holiday-snowcap,.style-art .holiday-snowcap,.channel-art .holiday-snowcap,.preview-panel .holiday-snowcap,.intro-screen .holiday-snowcap{height:12px}
+.holiday-lights{filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.holiday-bulb{box-shadow:0 0 5px var(--bulb,#f0cf88),0 0 12px var(--bulb,#f0cf88),0 0 22px color-mix(in srgb,var(--bulb,#f0cf88) 42%,transparent)}
+.holiday-snowcap{box-shadow:0 2px 5px rgba(0,0,0,.18)}
+#holiday-snowbank{
+  height:30px;
+  background:
+    radial-gradient(ellipse at 12% 115%,rgba(255,252,241,.75),transparent 42%),
+    radial-gradient(ellipse at 76% 112%,rgba(255,252,241,.66),transparent 38%),
+    radial-gradient(ellipse at 96% 125%,rgba(255,252,241,.54),transparent 29%),
+    linear-gradient(to top,rgba(244,244,229,.35),rgba(244,244,229,.12) 6px,transparent 100%);
+  animation:holiday-snowbank-drift 14s ease-in-out infinite alternate;
+}
+@keyframes holiday-snowbank-drift{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
+.holiday-pine-sprig{font-size:1.25rem;color:#8da27a}
+.music-float-toggle{position:relative;overflow:visible}
+.music-float-toggle:before{
+  content:"";position:absolute;inset:-5px;border:1px solid rgba(225,195,132,.32);
+  border-radius:50%;pointer-events:none;animation:holiday-ring-glow 3.4s ease-in-out infinite
+}
+@keyframes holiday-ring-glow{0%,100%{opacity:.25;transform:scale(.97)}50%{opacity:.8;transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){#holiday-snowbank,.music-float-toggle:before{animation:none!important}}
+
 </style>
 </head>
 <body class="startup-active">
@@ -1277,7 +1360,7 @@ footer.holiday-garland-host{padding-top:30px}
   <div class="about-panel"><div class="eyebrow">What I can help with</div><h2>Flexible editing</h2><div class="tags"><span>Gaming edits</span><span>Montages</span><span>Highlights</span><span>YouTube videos</span><span>Thumbnails on request</span><span>Effects & transitions</span><span>Custom styles</span></div><p class="service-note"><strong>About thumbnails:</strong> Thumbnail design isn't my primary specialty, but I can create them on request when a project needs one.</p></div>
 </section>
 </main>
-<footer><a href="#top" style="text-decoration:none">ENTITHYST</a> · Video editing for creators · Personal channel archive</footer>
+<footer><a href="#top" style="text-decoration:none">ENTITHYST</a> · Video editing for creators · Christmas cabin edition · Happy holidays</footer>
 </div>
 
 <audio id="portfolio-audio" preload="auto" autoplay></audio>
@@ -1550,6 +1633,9 @@ document.addEventListener('keydown',e=>{
     else if(!reduceMotion&&!raf)raf=requestAnimationFrame(tickSnow);
   });
 
+  // Keep absolute cabin surfaces in their original layout context.
+  // holiday polish / timber-wall layout
+
   // Draw a softly sagging cable, then hang individually glowing bulbs from it.
   function buildTopGarland(){
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -1603,21 +1689,31 @@ document.addEventListener('keydown',e=>{
   }
 
   const snowTargets=[
-    '.project-card','.style-card','.channel-card','.about-panel','.music-shell',
-    '.note','.archive-strip','.welcome-panel','.editor-frame','.studio-wall',
-    '.intro-visual','.recent-note'
+    '.project-card','.style-card','.channel-card','.about-panel',
+    '.note','.archive-strip','.welcome-panel','.editor-frame',
+    '.intro-visual','.recent-note','.section-head','.video-thumb',
+    '.style-art','.channel-art','.preview-panel','.editor-window',
+    '.timeline-panel','.welcome-callout','.music-float-panel'
   ];
   document.querySelectorAll(snowTargets.join(',')).forEach(addSnowCap);
+  // Keep the timber wall's absolute positioning intact while capping its upper edge.
+  document.querySelectorAll('.studio-wall').forEach(target=>{
+    if(target.querySelector(':scope > .holiday-snowcap'))return;
+    const cap=document.createElement('span');
+    cap.className='holiday-snowcap';cap.setAttribute('aria-hidden','true');
+    target.appendChild(cap);
+  });
 
   const lightTargets=[
-    ['header',16],['.studio-wall',13],['.editor-frame',11],['.music-shell',17],
-    ['.intro-visual',11],['.welcome-panel',13],['footer',16],
-    ['.section-head',9],['.project-card',8],['.style-card',8],
-    ['.channel-card',8],['.about-panel',9],['.archive-strip',13]
+    ['header',16],['.editor-frame',11],['.editor-window',9],['.timeline-panel',9],
+    ['.intro-visual',11],['.welcome-panel',13],['.welcome-callout',7],['footer',16],
+    ['.section-head',9],['.project-card',8],['.video-thumb',7],['.style-card',8],
+    ['.style-art',7],['.channel-card',8],['.channel-art',7],['.about-panel',9],
+    ['.archive-strip',13],['.music-float-panel',11]
   ];
   lightTargets.forEach(([selector,count])=>document.querySelectorAll(selector).forEach(el=>addLights(el,count)));
 
-  ['.music-art','.editor-frame','.welcome-panel'].forEach((selector,groupIndex)=>{
+  ['.editor-frame','.welcome-panel','.music-float-panel'].forEach((selector,groupIndex)=>{
     document.querySelectorAll(selector).forEach((el,index)=>addOrnament(el,index+groupIndex));
   });
   document.querySelectorAll('.about-panel,.music-shell').forEach(el=>{
