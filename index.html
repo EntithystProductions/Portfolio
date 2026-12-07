@@ -471,7 +471,7 @@ body.startup-active{overflow:hidden}
 .intro-content{position:relative;z-index:2;width:min(1120px,calc(100% - 64px));margin:auto}
 .intro-top{height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #30263c;color:#766d83;font-size:.58rem;font-weight:800;letter-spacing:.16em}
 .intro-live{display:flex;align-items:center;gap:10px;color:#e3d5f6;font-size:.68rem}
-.intro-live i,.intro-audio-dot{width:7px;height:7px;border-radius:50%;background:#bd92ff;box-shadow:0 0 13px #a66df2}
+.intro-live i{width:7px;height:7px;border-radius:50%;background:#bd92ff;box-shadow:0 0 13px #a66df2}
 .intro-top b{color:#a98bd1}
 .intro-center{display:grid;grid-template-columns:.9fr 1.1fr;align-items:center;gap:65px;padding:clamp(40px,7vh,78px) 0 55px}
 .intro-eyebrow{color:#a88bd0;font-size:.65rem;letter-spacing:.22em;font-weight:850}
@@ -506,9 +506,6 @@ body.startup-active{overflow:hidden}
 .intro-progress{height:3px;background:#292131;margin:11px 0 9px;overflow:hidden}
 .intro-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#7445b1,#d0b0ff);box-shadow:0 0 12px #b68cf5}
 .intro-bottom-foot{color:#6e6579;font-size:.48rem}
-.intro-audio{display:flex;align-items:center;gap:9px;margin-top:15px;color:#877b95;font-size:.49rem;letter-spacing:.12em;font-weight:800}
-.intro-audio iframe{width:1px;height:1px;opacity:.01;border:0;position:absolute;pointer-events:none}
-.intro-audio a{margin-left:auto;color:#9c8bad;text-decoration:none}
 @keyframes intro-arrive{from{opacity:0;transform:perspective(1200px) translateY(18px) rotateY(-9deg)}to{opacity:1;transform:perspective(1200px) rotateY(-5deg)}}
 @keyframes intro-drift{from{transform:scale(1)}to{transform:scale(1.09)}}
 @keyframes intro-playhead{from{left:8%}to{left:92%}}
@@ -554,11 +551,10 @@ body.startup-active{overflow:hidden}
 .recent-note span{flex:0 0 auto;color:#b99be0;font-size:.55rem;font-weight:850;letter-spacing:.13em}
 .recent-note p{margin:0;color:#9b92a8;font-size:.77rem}
 @media(max-width:850px){.intro-center{gap:28px}.recent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.intro-copy h1{font-size:clamp(3rem,8vw,4.8rem)}}
-@media(max-width:620px){.intro-content{width:calc(100% - 34px)}.intro-top{height:44px;font-size:.44rem}.intro-top>span:last-child{display:none}.intro-center{grid-template-columns:1fr;gap:23px;padding:27px 0 24px}.intro-logo{margin:12px 0 17px;font-size:.9rem}.intro-copy h1{font-size:3.2rem}.intro-copy p{font-size:.82rem;margin-top:14px}.intro-tags{margin-top:16px}.intro-visual{transform:none}.intro-screen{height:155px}.intro-visual-foot{font-size:.42rem}.intro-bottom{padding-top:13px}.intro-audio{margin-top:10px}.intro-audio a{font-size:.42rem}.recent-grid{grid-template-columns:1fr}.style-art{height:180px}.recent-note{align-items:flex-start;flex-direction:column;gap:7px}}
+@media(max-width:620px){.intro-content{width:calc(100% - 34px)}.intro-top{height:44px;font-size:.44rem}.intro-top>span:last-child{display:none}.intro-center{grid-template-columns:1fr;gap:23px;padding:27px 0 24px}.intro-logo{margin:12px 0 17px;font-size:.9rem}.intro-copy h1{font-size:3.2rem}.intro-copy p{font-size:.82rem;margin-top:14px}.intro-tags{margin-top:16px}.intro-visual{transform:none}.intro-screen{height:155px}.intro-visual-foot{font-size:.42rem}.intro-bottom{padding-top:13px}.recent-grid{grid-template-columns:1fr}.style-art{height:180px}.recent-note{align-items:flex-start;flex-direction:column;gap:7px}}
 @media(max-height:760px) and (min-width:621px){.intro-center{padding:35px 0 27px;gap:38px}.intro-copy h1{font-size:4.4rem}.intro-screen{height:205px}.intro-content{width:min(1020px,calc(100% - 64px))}}
 @media(prefers-reduced-motion:reduce){.intro-visual,.intro-screen img,.intro-playhead{animation:none}}
 
-.site-sound-player{position:fixed;z-index:50;right:18px;bottom:16px;width:min(390px,calc(100vw - 36px));padding:13px;border:1px solid #49365d;border-radius:10px;background:rgba(13,10,18,.97);box-shadow:0 12px 38px #0009;backdrop-filter:blur(14px)}.site-sound-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.site-sound-head strong{color:#c5a7f4;font-size:.62rem;font-weight:850;letter-spacing:.14em}.site-sound-head a{color:#a99ab9;font-size:.62rem;text-decoration:none}.site-sound-player p{margin:0 0 9px;color:#a69caf;font-size:.68rem;line-height:1.45}.site-sound-player iframe{display:block;width:100%;height:255px;border:1px solid #352a42;border-radius:5px;background:#100e16}@media(max-width:520px){.site-sound-player{left:12px;right:12px;bottom:12px;width:auto}.site-sound-player iframe{height:230px}}
 </style>
 </head>
 <body class="startup-active">
@@ -580,10 +576,8 @@ body.startup-active{overflow:hidden}
       </div>
     </div>
     <div class="intro-bottom"><div class="intro-progress-copy"><span id="startup-status">SETTING THE SCENE</span><span><b id="startup-percent">00</b>%</span></div><div class="intro-progress"><i id="startup-progress-fill"></i></div><div class="intro-bottom-foot"><span>YOUR NEXT PROJECT STARTS WITH AN IDEA</span><span id="startup-counter">00.0 / 3.0 SEC</span></div></div>
-    <div class="intro-audio"><span class="intro-audio-dot"></span><span>LOFI CAFÉ PLAYER BELOW</span><a href="https://collectivebrain.de/en/sounds/lofi/" target="_blank" rel="noopener noreferrer">ONE-HOUR MIX · CC0</a></div>
   </div>
 </div>
-<aside class="site-sound-player" aria-label="Lo-fi café music player"><div class="site-sound-head"><strong>ENTITHYST · CAFÉ RADIO</strong><a href="https://collectivebrain.de/en/sounds/lofi/" target="_blank" rel="noopener noreferrer">Open player ↗</a></div><p>Over an hour of mellow, lyric-free lo-fi. Choose “Corner café” for soft café ambience; the CC0 playlist restarts after its final track.</p><iframe title="One-hour lo-fi café music player" src="https://collectivebrain.de/en/sounds/lofi/" loading="lazy" allow="autoplay"></iframe></aside>
 <div class="wrap">
 <header>
   <div class="logo">ENTITHYST<span>.</span></div>
