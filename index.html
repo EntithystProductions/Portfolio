@@ -373,7 +373,7 @@ body.welcome-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.welcome-panel{animation:none}.channel-card,.channel-art img,.channel-play,.channel-link b,.welcome-continue{transition:none}}
 
 
-/* ---------- ten-second studio initialization ---------- */
+/* ---------- three-second studio intro ---------- */
 .startup-screen{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 75% 14%,rgba(89,47,132,.2),transparent 36%),radial-gradient(ellipse at 14% 88%,rgba(75,39,110,.16),transparent 36%),linear-gradient(135deg,#08070c 0%,#0d0b12 52%,#08070d 100%);color:#f4effb;opacity:1;visibility:visible;transition:opacity .42s ease,visibility .42s ease}
 .startup-screen.is-complete{opacity:0;visibility:hidden;pointer-events:none}
 body.startup-active{overflow:hidden}
@@ -578,7 +578,7 @@ body.startup-active{overflow:hidden}
         <div class="intro-visual-foot"><span>VIDEO / COLOR / SOUND</span><span>CRAFTED WITH INTENT</span></div>
       </div>
     </div>
-    <div class="intro-bottom"><div class="intro-progress-copy"><span id="startup-status">SETTING THE SCENE</span><span><b id="startup-percent">00</b>%</span></div><div class="intro-progress"><i id="startup-progress-fill"></i></div><div class="intro-bottom-foot"><span>YOUR NEXT PROJECT STARTS WITH AN IDEA</span><span id="startup-counter">00.0 / 10.0 SEC</span></div></div>
+    <div class="intro-bottom"><div class="intro-progress-copy"><span id="startup-status">SETTING THE SCENE</span><span><b id="startup-percent">00</b>%</span></div><div class="intro-progress"><i id="startup-progress-fill"></i></div><div class="intro-bottom-foot"><span>YOUR NEXT PROJECT STARTS WITH AN IDEA</span><span id="startup-counter">00.0 / 3.0 SEC</span></div></div>
     <div class="intro-audio"><span class="intro-audio-dot"></span><span>STUDIO SOUND</span><iframe title="Entithyst intro sound" src="https://freesound.org/embed/sound/iframe/827123/simple/small/?autoplay=1" allow="autoplay" loading="eager"></iframe><a href="https://freesound.org/people/xkeril/sounds/827123/" target="_blank" rel="noopener noreferrer">SOUND CREDIT · CC0</a></div>
   </div>
 </div>
@@ -797,35 +797,40 @@ const startupProgressFill=document.getElementById('startup-progress-fill');
 const startupCounter=document.getElementById('startup-counter');
 const startupPercent=document.getElementById('startup-percent');
 const startupStatus=document.getElementById('startup-status');
-const startupDuration=10000;
+const startupDuration=3000;
 const startupStart=performance.now();
 const startupPhases=[
   [0,'SETTING THE SCENE'],
-  [2200,'BUILDING THE FRAME'],
-  [4700,'SYNCING SOUND & MOTION'],
-  [7100,'REFINING THE DETAILS'],
-  [9100,'READY WHEN YOU ARE']
+  [600,'BUILDING THE FRAME'],
+  [1250,'SYNCING SOUND & MOTION'],
+  [1950,'REFINING THE DETAILS'],
+  [2600,'READY WHEN YOU ARE']
 ];
+function finishStartup(){
+  if(!startupScreen || startupScreen.classList.contains('is-complete'))return;
+  startupProgressFill.style.width='100%';
+  startupPercent.textContent='100';
+  startupCounter.textContent='3.0 / 3.0 SEC';
+  startupStatus.textContent='WELCOME TO ENTITHYST';
+  startupScreen.classList.add('is-complete');
+  document.body.classList.remove('startup-active');
+  window.setTimeout(()=>startupScreen.remove(),400);
+}
 function updateStartup(now){
+  if(!startupScreen || startupScreen.classList.contains('is-complete'))return;
   const elapsed=Math.min(startupDuration,now-startupStart);
   const percent=Math.min(100,(elapsed/startupDuration)*100);
   startupProgressFill.style.width=percent+'%';
-  startupCounter.textContent=(elapsed/1000).toFixed(1)+' / 10.0 SEC';
+  startupCounter.textContent=(elapsed/1000).toFixed(1)+' / 3.0 SEC';
   startupPercent.textContent=String(Math.floor(percent)).padStart(2,'0');
   for(let i=startupPhases.length-1;i>=0;i--){if(elapsed>=startupPhases[i][0]){startupStatus.textContent=startupPhases[i][1];break;}}
   if(elapsed<startupDuration)requestAnimationFrame(updateStartup);
-  else{
-    startupProgressFill.style.width='100%';
-    startupPercent.textContent='100';
-    startupCounter.textContent='10.0 / 10.0 SEC';
-    startupStatus.textContent='WELCOME TO ENTITHYST';
-    startupScreen.classList.add('is-complete');
-    document.body.classList.remove('startup-active');
-    window.setTimeout(()=>startupScreen.remove(),500);
-  }
+  else finishStartup();
 }
 
 requestAnimationFrame(updateStartup);
+// Fallback: never leave the page covered if animation frames are throttled.
+window.setTimeout(finishStartup,3600);
 
 const welcomeModal=document.getElementById('welcome-modal');
 const welcomeContinue=document.getElementById('welcome-continue');
