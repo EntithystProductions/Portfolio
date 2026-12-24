@@ -1,0 +1,9 @@
+# Entithyst Productions - https://entithystproductions.github.io/Portfolio/
+# Crawlers only honour robots.txt at the host root
+# (https://entithystproductions.github.io/robots.txt). This copy lives under
+# the /Portfolio/ project path and is shipped for completeness and for tools
+# that look for robots.txt alongside the site root.
+User-agent: *
+Allow: /
+
+Sitemap: https://entithystproductions.github.io/Portfolio/sitemap.xml

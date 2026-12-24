@@ -1,0 +1,374 @@
+/* ==========================================================================
+   fx-hero — "Hero presence" for the Entithyst Productions portfolio
+   --------------------------------------------------------------------------
+   Adds light on top of styles.css without touching .hero::before / .hero::after,
+   the .line-in reveal (lineUp / accentShift) or any existing layout.
+
+   JS hooks (fx-hero.js):
+     html.fx-hero-pointer        fine pointer + motion allowed -> parallax on
+     .fx-hero-aura               injected into .hero (aria-hidden, z-index -1)
+       .fx-hero-ribbon--a..d     drifting aurora ribbons
+       .fx-hero-beam             slow diagonal lens streak
+     .fx-hero-suite-glint        injected into .suite; clipped specular pass
+     --fx-hero-px / --fx-hero-py            written on .hero  (unitless -1..1)
+     --fx-hero-suite-x / -y / -r            written on .suite (px / px / deg)
+   CSS-only (no JS needed): headline accent sheen, status-dot halo, cue breath.
+   ========================================================================== */
+
+.hero {
+  --fx-hero-px: 0;
+  --fx-hero-py: 0;
+}
+
+/* --------------------------------------------------------------------------
+   1. Aurora layer — injected by fx-hero.js
+   -------------------------------------------------------------------------- */
+.fx-hero-aura {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint style;
+}
+
+.fx-hero-ribbon,
+.fx-hero-beam {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+/* violet body behind the headline */
+.fx-hero-ribbon--a {
+  left: -14%;
+  top: -12%;
+  width: min(80%, 900px);
+  height: min(74%, 580px);
+  background: radial-gradient(ellipse closest-side at 50% 50%,
+    rgba(140, 107, 255, .34) 0%,
+    rgba(140, 107, 255, .16) 36%,
+    rgba(140, 107, 255, .05) 60%,
+    rgba(140, 107, 255, 0) 76%);
+  transform: rotate(-16deg);
+  animation: fx-hero-drift-a 24s cubic-bezier(.45, .05, .55, .95) infinite alternate;
+}
+
+/* lavender crown drifting over the suite */
+.fx-hero-ribbon--b {
+  right: -12%;
+  top: -14%;
+  width: min(72%, 840px);
+  height: min(68%, 540px);
+  background: radial-gradient(ellipse closest-side at 50% 50%,
+    rgba(198, 169, 255, .28) 0%,
+    rgba(166, 132, 255, .13) 38%,
+    rgba(140, 107, 255, .04) 62%,
+    rgba(140, 107, 255, 0) 76%);
+  transform: rotate(18deg);
+  animation: fx-hero-drift-b 29s cubic-bezier(.45, .05, .55, .95) infinite alternate-reverse;
+}
+
+/* thin mint wisp low on the left */
+.fx-hero-ribbon--c {
+  left: -6%;
+  bottom: -16%;
+  width: min(58%, 660px);
+  height: min(46%, 360px);
+  background: radial-gradient(ellipse closest-side at 50% 50%,
+    rgba(110, 231, 199, .17) 0%,
+    rgba(110, 231, 199, .07) 42%,
+    rgba(110, 231, 199, 0) 74%);
+  transform: rotate(9deg);
+  animation: fx-hero-drift-c 33s cubic-bezier(.45, .05, .55, .95) infinite alternate;
+}
+
+/* deep violet band low on the right */
+.fx-hero-ribbon--d {
+  right: -8%;
+  bottom: -22%;
+  width: min(66%, 780px);
+  height: min(56%, 440px);
+  background: radial-gradient(ellipse closest-side at 50% 50%,
+    rgba(124, 92, 255, .26) 0%,
+    rgba(124, 92, 255, .10) 40%,
+    rgba(110, 231, 199, .03) 62%,
+    rgba(124, 92, 255, 0) 76%);
+  transform: rotate(-20deg);
+  animation: fx-hero-drift-d 27s cubic-bezier(.45, .05, .55, .95) infinite alternate;
+}
+
+/* slow diagonal lens streak crossing the fold */
+.fx-hero-beam {
+  left: -22%;
+  top: 44%;
+  width: min(56%, 680px);
+  height: min(20%, 150px);
+  background: radial-gradient(ellipse closest-side at 50% 50%,
+    rgba(255, 255, 255, .22) 0%,
+    rgba(214, 196, 255, .13) 30%,
+    rgba(140, 107, 255, .05) 56%,
+    rgba(140, 107, 255, 0) 74%);
+  animation: fx-hero-beam-sweep 17s cubic-bezier(.4, .1, .5, .9) 2.4s infinite;
+}
+
+@keyframes fx-hero-drift-a {
+  0%   { transform: translate3d(-3%, 1%, 0) rotate(-18deg) scale(1);    opacity: .70; }
+  50%  { transform: translate3d(2%, 5%, 0)  rotate(-12deg) scale(1.09); opacity: .95; }
+  100% { transform: translate3d(4%, -3%, 0) rotate(-15deg) scale(1.03); opacity: .78; }
+}
+@keyframes fx-hero-drift-b {
+  0%   { transform: translate3d(3%, -2%, 0)  rotate(16deg) scale(1.02); opacity: .62; }
+  50%  { transform: translate3d(-3%, 4%, 0)  rotate(21deg) scale(1.10); opacity: .90; }
+  100% { transform: translate3d(-5%, 1%, 0)  rotate(15deg) scale(1);    opacity: .68; }
+}
+@keyframes fx-hero-drift-c {
+  0%   { transform: translate3d(0, 2%, 0)   rotate(8deg)  scale(1);    opacity: .55; }
+  50%  { transform: translate3d(6%, -3%, 0) rotate(13deg) scale(1.10); opacity: .85; }
+  100% { transform: translate3d(-2%, -5%, 0) rotate(5deg) scale(1.04); opacity: .60; }
+}
+@keyframes fx-hero-drift-d {
+  0%   { transform: translate3d(2%, 2%, 0)   rotate(-22deg) scale(1.02); opacity: .70; }
+  50%  { transform: translate3d(-4%, -4%, 0) rotate(-16deg) scale(1.10); opacity: .92; }
+  100% { transform: translate3d(1%, -6%, 0)  rotate(-24deg) scale(1);    opacity: .66; }
+}
+@keyframes fx-hero-beam-sweep {
+  0%   { transform: rotate(-12deg) translate3d(-25%, 6%, 0);   opacity: 0; }
+  9%   { opacity: 0; }
+  16%  { opacity: .85; }
+  38%  { opacity: .70; }
+  52%  { transform: rotate(-12deg) translate3d(150%, -10%, 0); opacity: 0; }
+  100% { transform: rotate(-12deg) translate3d(150%, -10%, 0); opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   2. Headline accent sheen — a soft specular band inside the clipped line
+      (no text duplication; sits above .line-in, clipped by .line overflow)
+   -------------------------------------------------------------------------- */
+.hero-title .accent {
+  position: relative;
+}
+.hero-title .accent::after {
+  content: "";
+  position: absolute;
+  top: -12%;
+  bottom: -12%;
+  left: 0;
+  width: 36%;
+  pointer-events: none;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, .08) 26%,
+    rgba(255, 255, 255, .40) 50%,
+    rgba(255, 255, 255, .08) 74%,
+    rgba(255, 255, 255, 0) 100%);
+  mix-blend-mode: screen;
+  transform: translateX(-240%) skewX(-22deg);
+  opacity: 0;
+  animation: fx-hero-sheen 9.6s cubic-bezier(.33, 0, .2, 1) 1.5s infinite;
+}
+@keyframes fx-hero-sheen {
+  0%   { transform: translateX(-240%) skewX(-22deg); opacity: 0; }
+  3%   { opacity: 1; }
+  17%  { transform: translateX(380%) skewX(-22deg);  opacity: 1; }
+  21%  { transform: translateX(410%) skewX(-22deg);  opacity: 0; }
+  100% { transform: translateX(410%) skewX(-22deg);  opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   3. Suite frame glint — injected by fx-hero.js inside .suite
+      Clipped to the rounded frame; sits under .suite::after (z 5) and
+      .snowcap (z 6), above the suite content.
+   -------------------------------------------------------------------------- */
+.fx-hero-suite-glint {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fx-hero-suite-glint::before {
+  content: "";
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 44%;
+  background: linear-gradient(100deg,
+    rgba(198, 169, 255, 0) 0%,
+    rgba(198, 169, 255, .06) 24%,
+    rgba(255, 255, 255, .25) 46%,
+    rgba(198, 169, 255, .18) 56%,
+    rgba(198, 169, 255, 0) 82%);
+  transform: translateX(-160%) skewX(-18deg);
+  opacity: 0;
+  animation: fx-hero-glint 12.5s cubic-bezier(.35, 0, .25, 1) 2.6s infinite;
+}
+@keyframes fx-hero-glint {
+  0%    { transform: translateX(-160%) skewX(-18deg); opacity: 0; }
+  2.5%  { opacity: .9; }
+  14%   { transform: translateX(330%) skewX(-18deg);  opacity: .9; }
+  17%   { transform: translateX(360%) skewX(-18deg);  opacity: 0; }
+  100%  { transform: translateX(360%) skewX(-18deg);  opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   4. Pointer parallax — only while fx-hero.js has set html.fx-hero-pointer
+      (fine pointer, motion allowed). Uses the individual translate / rotate
+      properties so the slideshow entrance animation on .suite (transform)
+      and the drift keyframes on the ribbons are left untouched.
+   -------------------------------------------------------------------------- */
+.hero .suite {
+  --fx-hero-suite-x: 0px;
+  --fx-hero-suite-y: 0px;
+  --fx-hero-suite-r: 0deg;
+}
+.fx-hero-pointer .fx-hero-ribbon--a {
+  translate: calc(var(--fx-hero-px, 0) * -18px) calc(var(--fx-hero-py, 0) * -11px);
+}
+.fx-hero-pointer .fx-hero-ribbon--b {
+  translate: calc(var(--fx-hero-px, 0) * -12px) calc(var(--fx-hero-py, 0) * -8px);
+}
+.fx-hero-pointer .fx-hero-ribbon--c {
+  translate: calc(var(--fx-hero-px, 0) * -9px) calc(var(--fx-hero-py, 0) * -6px);
+}
+.fx-hero-pointer .fx-hero-ribbon--d {
+  translate: calc(var(--fx-hero-px, 0) * -14px) calc(var(--fx-hero-py, 0) * -9px);
+}
+.fx-hero-pointer .fx-hero-beam {
+  translate: calc(var(--fx-hero-px, 0) * -22px) calc(var(--fx-hero-py, 0) * -12px);
+}
+.fx-hero-pointer .hero .hero-title .line {
+  translate: calc(var(--fx-hero-px, 0) * 4px) calc(var(--fx-hero-py, 0) * 3px);
+}
+.fx-hero-pointer .hero .suite {
+  translate: var(--fx-hero-suite-x, 0px) var(--fx-hero-suite-y, 0px);
+  rotate: var(--fx-hero-suite-r, 0deg);
+}
+
+/* --------------------------------------------------------------------------
+   5. Status dot halo + scroll-cue breath
+      (.status-dot keeps its own existing box-shadow pulse; this only adds a
+      slower outer ring on ::after and a gentle opacity breath on the label)
+   -------------------------------------------------------------------------- */
+.hero .status-dot {
+  position: relative;
+}
+.hero .status-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid rgba(110, 231, 199, .8);
+  pointer-events: none;
+  opacity: 0;
+  animation: fx-hero-dot-halo 3.9s cubic-bezier(.22, .61, .36, 1) 1.1s infinite;
+}
+@keyframes fx-hero-dot-halo {
+  0%   { transform: scale(.7);  opacity: 0; }
+  10%  { opacity: .68; }
+  46%  { transform: scale(2.4); opacity: 0; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+.hero .scroll-cue > span {
+  animation: fx-hero-cue-breathe 3.4s cubic-bezier(.45, .05, .55, .95) 1s infinite;
+}
+@keyframes fx-hero-cue-breathe {
+  0%, 100% { opacity: .65; }
+  50%      { opacity: 1; }
+}
+
+/* --------------------------------------------------------------------------
+   6. Small screens — re-seat the ribbons around the stacked hero
+   -------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  .fx-hero-ribbon--a {
+    left: -34%;
+    top: -3%;
+    width: 112%;
+    height: min(46%, 400px);
+  }
+  .fx-hero-ribbon--b {
+    right: -36%;
+    top: 36%;
+    width: 108%;
+    height: min(46%, 400px);
+  }
+  .fx-hero-ribbon--c {
+    left: -26%;
+    bottom: 0;
+    width: 88%;
+    height: min(36%, 300px);
+  }
+  .fx-hero-ribbon--d {
+    display: none;
+  }
+  .fx-hero-beam {
+    left: -36%;
+    top: 42%;
+    width: 92%;
+    height: 16%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Reduced motion — nothing drifts, sweeps, pulses or follows the pointer
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .fx-hero-aura,
+  .fx-hero-suite-glint,
+  .hero-title .accent::after,
+  .hero .status-dot::after {
+    display: none !important;
+  }
+  .hero .scroll-cue > span {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  .fx-hero-ribbon,
+  .fx-hero-beam {
+    animation: none !important;
+    translate: none !important;
+    rotate: none !important;
+  }
+  .fx-hero-pointer .hero .suite,
+  .fx-hero-pointer .hero .hero-title .line {
+    translate: none !important;
+    rotate: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Print / forced colors — decorative layers never print or pollute HC
+   -------------------------------------------------------------------------- */
+@media print {
+  .fx-hero-aura,
+  .fx-hero-suite-glint,
+  .hero-title .accent::after,
+  .hero .status-dot::after {
+    display: none !important;
+  }
+  .hero .scroll-cue > span {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  .hero .suite,
+  .hero .hero-title .line {
+    translate: none !important;
+    rotate: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .fx-hero-aura,
+  .fx-hero-suite-glint,
+  .hero-title .accent::after,
+  .hero .status-dot::after {
+    display: none !important;
+  }
+}

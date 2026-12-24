@@ -1,0 +1,272 @@
+/* ==========================================================================
+   fx-ambient — holiday atmosphere for Entithyst Productions
+   Stacking: body::before/-2, body::after/-1 grid, #fx-ambient-motes/-1,
+   .fx-ambient-glows/1, existing #snow/2, header/100, intro/400.
+   Every class, id, keyframe and custom property is prefixed fx-ambient-.
+   ========================================================================== */
+
+:root {
+  --fx-ambient-violet: #8C6BFF;
+  --fx-ambient-lilac: #C6A9FF;
+  --fx-ambient-rose: #FF6F8B;
+  --fx-ambient-mint: #6EE7C7;
+}
+
+/* ---------- 1. intro logo light (selector dies when #intro is removed) ---------- */
+@keyframes fx-ambient-logo-sheen {
+  0%        { background-position: 140% 0, 0 0; }
+  72%, 100% { background-position: -30% 0, 0 0; }
+}
+
+@keyframes fx-ambient-logo-dot {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(255, 111, 139, 0)); }
+  42%      { transform: scale(1.18) rotate(8deg); filter: drop-shadow(0 0 10px rgba(255, 111, 139, .95)) brightness(1.5); }
+  64%      { transform: scale(1.06) rotate(-3deg); filter: drop-shadow(0 0 5px rgba(255, 111, 139, .55)) brightness(1.18); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro-logo .logo-word {
+    background-image:
+      linear-gradient(105deg, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, .98) 47%, rgba(232, 218, 255, .92) 52%, rgba(255, 255, 255, 0) 64%),
+      linear-gradient(100deg, #FFFFFF 6%, #DCCBFF 48%, #9C7DFF 100%);
+    background-size: 220% 100%, 100% 100%;
+    background-position: 140% 0, 0 0;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: fx-ambient-logo-sheen .95s cubic-bezier(.22, .61, .36, 1) .12s 2 both;
+  }
+
+  .intro-logo .brand-dot {
+    display: inline-block;
+    animation: fx-ambient-logo-dot .95s cubic-bezier(.22, .61, .36, 1) .15s 2 both;
+  }
+}
+
+/* ---------- 2. floating dust motes / bokeh ---------- */
+#fx-ambient-motes {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout style paint;
+}
+
+.fx-ambient-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fx-ambient-mote {
+  display: none;
+  position: absolute;
+  left: var(--fx-ambient-x, 20%);
+  top: var(--fx-ambient-y, 40%);
+  width: var(--fx-ambient-size, 7px);
+  height: var(--fx-ambient-size, 7px);
+  margin-top: calc(var(--fx-ambient-size, 7px) * -0.5);
+  margin-left: calc(var(--fx-ambient-size, 7px) * -0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, .92) 0%, var(--fx-ambient-tone, rgba(198, 169, 255, .55)) 36%, rgba(198, 169, 255, 0) 72%);
+  opacity: 0;
+  animation: fx-ambient-mote-drift var(--fx-ambient-dur, 18s) ease-in-out var(--fx-ambient-delay, 0s) infinite alternate;
+  will-change: transform, opacity;
+}
+
+.fx-ambient-mote:nth-of-type(1) {
+  --fx-ambient-x: 12%; --fx-ambient-y: 76%; --fx-ambient-size: 7px;
+  --fx-ambient-dur: 18s; --fx-ambient-delay: -4s;
+  --fx-ambient-dx: 30px; --fx-ambient-dy: -96px;
+  --fx-ambient-tone: rgba(198, 169, 255, .6);
+}
+.fx-ambient-mote:nth-of-type(2) {
+  --fx-ambient-x: 78%; --fx-ambient-y: 64%; --fx-ambient-size: 9px;
+  --fx-ambient-dur: 22s; --fx-ambient-delay: -11s;
+  --fx-ambient-dx: -26px; --fx-ambient-dy: -112px;
+  --fx-ambient-tone: rgba(255, 111, 139, .52);
+}
+.fx-ambient-mote:nth-of-type(3) {
+  --fx-ambient-x: 38%; --fx-ambient-y: 88%; --fx-ambient-size: 6px;
+  --fx-ambient-dur: 16s; --fx-ambient-delay: -7s;
+  --fx-ambient-dx: 22px; --fx-ambient-dy: -80px;
+  --fx-ambient-tone: rgba(110, 231, 199, .52);
+}
+.fx-ambient-mote:nth-of-type(4) {
+  --fx-ambient-x: 62%; --fx-ambient-y: 82%; --fx-ambient-size: 11px;
+  --fx-ambient-dur: 24s; --fx-ambient-delay: -15s;
+  --fx-ambient-dx: -34px; --fx-ambient-dy: -124px;
+  --fx-ambient-tone: rgba(198, 169, 255, .5);
+}
+.fx-ambient-mote:nth-of-type(5) {
+  --fx-ambient-x: 88%; --fx-ambient-y: 88%; --fx-ambient-size: 6px;
+  --fx-ambient-dur: 19s; --fx-ambient-delay: -2s;
+  --fx-ambient-dx: -20px; --fx-ambient-dy: -72px;
+  --fx-ambient-tone: rgba(110, 231, 199, .5);
+}
+
+@keyframes fx-ambient-mote-drift {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(.85); }
+  22%  { opacity: .62; }
+  50%  { opacity: .28; transform: translate3d(calc(var(--fx-ambient-dx, 24px) * .55), calc(var(--fx-ambient-dy, -60px) * .55), 0) scale(1.08); }
+  74%  { opacity: .66; }
+  100% { opacity: 0; transform: translate3d(var(--fx-ambient-dx, 24px), var(--fx-ambient-dy, -60px), 0) scale(.95); }
+}
+
+/* CSS-only motes take over when the canvas is parked (<=620px / no 2D context) */
+@media (prefers-reduced-motion: no-preference) {
+  .fx-ambient-lite .fx-ambient-mote { display: block; }
+}
+
+/* ---------- 3. breathing corner glows ---------- */
+.fx-ambient-glows {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout style paint;
+}
+
+.fx-ambient-glow {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: fx-ambient-breathe var(--fx-ambient-dur, 15s) ease-in-out var(--fx-ambient-delay, 0s) infinite alternate;
+}
+
+.fx-ambient-glow--violet {
+  --fx-ambient-dur: 13s;
+  --fx-ambient-delay: -4s;
+  --fx-ambient-min: .42;
+  --fx-ambient-max: .95;
+  --fx-ambient-dx: 3%;
+  --fx-ambient-dy: -4%;
+  --fx-ambient-scale: 1.08;
+  left: clamp(-260px, -14vw, -140px);
+  bottom: clamp(-260px, -18vh, -140px);
+  width: clamp(360px, 44vw, 720px);
+  height: clamp(360px, 44vw, 720px);
+  background: radial-gradient(closest-side, rgba(140, 107, 255, .22) 0%, rgba(140, 107, 255, .09) 44%, rgba(140, 107, 255, 0) 72%);
+}
+
+.fx-ambient-glow--mint {
+  --fx-ambient-dur: 17s;
+  --fx-ambient-delay: -9s;
+  --fx-ambient-min: .38;
+  --fx-ambient-max: .88;
+  --fx-ambient-dx: -3%;
+  --fx-ambient-dy: -5%;
+  --fx-ambient-scale: 1.07;
+  right: clamp(-260px, -14vw, -140px);
+  bottom: clamp(-280px, -20vh, -140px);
+  width: clamp(340px, 38vw, 640px);
+  height: clamp(340px, 38vw, 640px);
+  background: radial-gradient(closest-side, rgba(110, 231, 199, .12) 0%, rgba(140, 107, 255, .10) 42%, rgba(110, 231, 199, 0) 72%);
+}
+
+.fx-ambient-glow--rose {
+  --fx-ambient-dur: 19s;
+  --fx-ambient-delay: -12s;
+  --fx-ambient-min: .32;
+  --fx-ambient-max: .78;
+  --fx-ambient-dx: -2%;
+  --fx-ambient-dy: 3%;
+  --fx-ambient-scale: 1.06;
+  top: clamp(-240px, -15vh, -130px);
+  right: clamp(-220px, -12vw, -120px);
+  width: clamp(300px, 32vw, 560px);
+  height: clamp(300px, 32vw, 560px);
+  background: radial-gradient(closest-side, rgba(255, 111, 139, .10) 0%, rgba(198, 169, 255, .08) 44%, rgba(255, 111, 139, 0) 72%);
+}
+
+@keyframes fx-ambient-breathe {
+  0%   { opacity: var(--fx-ambient-min, .5); transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: var(--fx-ambient-max, 1); transform: translate3d(var(--fx-ambient-dx, 2%), var(--fx-ambient-dy, -3%), 0) scale(var(--fx-ambient-scale, 1.07)); }
+}
+
+/* ---------- 4. section-alt aurora / nebula sweep ---------- */
+.section-alt {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.section-alt::before {
+  content: "";
+  position: absolute;
+  inset: -18% -16%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 54% at 24% 36%, rgba(140, 107, 255, .26) 0%, rgba(140, 107, 255, 0) 70%),
+    radial-gradient(40% 50% at 78% 64%, rgba(110, 231, 199, .11) 0%, rgba(110, 231, 199, 0) 70%),
+    radial-gradient(34% 42% at 58% 16%, rgba(255, 111, 139, .08) 0%, rgba(255, 111, 139, 0) 72%);
+  opacity: .6;
+  transform: translate3d(-4%, 0, 0) scale(1.03);
+  animation: fx-ambient-nebula 26s cubic-bezier(.45, .05, .55, .95) infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes fx-ambient-nebula {
+  0%   { opacity: .5;  transform: translate3d(-5%, -1.5%, 0) scale(1.02); }
+  50%  { opacity: .9;  transform: translate3d(0%, 1%, 0) scale(1.08); }
+  100% { opacity: .58; transform: translate3d(5%, 2%, 0) scale(1.04); }
+}
+
+/* ---------- 5. header lights — slow sheen along the bulb wire ---------- */
+/* the sheen pans its background inside the 24px host instead of translating a
+   full-width pseudo past the viewport edge (translate3d(115%) widened the
+   document scroll width to ~3096px once the 4s delay elapsed) */
+.site-head > .lights::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .13) 50%, rgba(255, 255, 255, 0) 70%);
+  background-repeat: no-repeat;
+  background-size: 55% 100%;
+  background-position: -60% 0;
+  animation: fx-ambient-bulb-sweep 13s linear 4s infinite;
+}
+
+@keyframes fx-ambient-bulb-sweep {
+  0%        { background-position: -60% 0; }
+  16%, 100% { background-position: 160% 0; }
+}
+
+/* ---------- media guards ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #fx-ambient-motes,
+  .fx-ambient-glows,
+  .fx-ambient-mote,
+  .section-alt::before,
+  .site-head > .lights::after { display: none !important; animation: none !important; }
+  .intro-logo .logo-word,
+  .intro-logo .brand-dot { animation: none !important; }
+}
+
+@media print {
+  #fx-ambient-motes,
+  .fx-ambient-glows,
+  .section-alt::before,
+  .site-head > .lights::after { display: none !important; }
+  .section-alt { overflow: visible !important; }
+}
+
+@media (forced-colors: active) {
+  #fx-ambient-motes,
+  .fx-ambient-glows,
+  .section-alt::before,
+  .site-head > .lights::after { display: none !important; }
+  .intro-logo .logo-word { background-image: none !important; animation: none !important; }
+  .intro-logo .brand-dot { animation: none !important; filter: none !important; }
+}

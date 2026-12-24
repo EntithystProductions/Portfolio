@@ -1,0 +1,31 @@
+{
+  "name": "Entithyst Productions",
+  "short_name": "Entithyst",
+  "description": "Independent video editing in DaVinci Resolve - long-form YouTube edits, short-form verticals, gameplay montages and motion typography.",
+  "lang": "en",
+  "start_url": "/Portfolio/",
+  "scope": "/Portfolio/",
+  "display": "standalone",
+  "background_color": "#07060D",
+  "theme_color": "#07060D",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/entithyst-favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    }
+  ]
+}
