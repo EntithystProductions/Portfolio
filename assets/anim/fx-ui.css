@@ -1,0 +1,180 @@
+/* ==========================================================================
+   fx-ui — micro-interactions + UI polish (loaded after styles.css)
+   Prefix: .fx-ui-* / --fx-ui-*
+   ========================================================================== */
+
+:root {
+  --fx-ui-spring: cubic-bezier(.22, 1, .36, 1);
+  --fx-ui-violet: #8C6BFF;
+  --fx-ui-lav: #C6A9FF;
+  --fx-ui-mint: #6EE7C7;
+}
+
+/* ---------- ripple hosts + magnetic translate (fine pointer only) ---------- */
+.btn,
+.nav-cta {
+  isolation: isolate;
+}
+
+.nav-cta {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn,
+  .nav-cta {
+    translate: var(--fx-ui-mx, 0px) var(--fx-ui-my, 0px);
+  }
+
+  .btn.fx-ui-magnet,
+  .nav-cta.fx-ui-magnet {
+    will-change: translate;
+  }
+
+  /* nav link hover: slow violet glow pulse on top of the existing underline */
+  .nav > a:not(.nav-cta):hover {
+    animation: fx-ui-nav-glow 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes fx-ui-nav-glow {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(198, 169, 255, 0)); }
+  50%      { filter: drop-shadow(0 0 7px rgba(198, 169, 255, .5)); }
+}
+
+/* underline indicator gains a soft glow at rest-active / hover */
+.nav a:hover::after,
+.nav a:focus-visible::after,
+.nav a.is-active::after {
+  box-shadow: 0 0 8px rgba(140, 107, 255, .65), 0 0 18px rgba(110, 231, 199, .28);
+}
+
+/* ---------- pointer ripple ---------- */
+.fx-ui-ripple {
+  position: absolute;
+  left: var(--fx-ui-rx, 50%);
+  top: var(--fx-ui-ry, 50%);
+  width: var(--fx-ui-rsize, 160px);
+  height: var(--fx-ui-rsize, 160px);
+  margin: calc(var(--fx-ui-rsize, 160px) / -2) 0 0 calc(var(--fx-ui-rsize, 160px) / -2);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle,
+    rgba(198, 169, 255, .42) 0%,
+    rgba(140, 107, 255, .2) 44%,
+    rgba(140, 107, 255, 0) 72%);
+  transform: scale(.08);
+  opacity: .9;
+  animation: fx-ui-ripple .62s var(--fx-ui-spring, cubic-bezier(.22, 1, .36, 1)) forwards;
+}
+
+.btn-primary .fx-ui-ripple,
+.nav-cta .fx-ui-ripple {
+  background: radial-gradient(circle,
+    rgba(255, 255, 255, .55) 0%,
+    rgba(255, 255, 255, .18) 44%,
+    rgba(255, 255, 255, 0) 72%);
+}
+
+@keyframes fx-ui-ripple {
+  from { transform: scale(.08); opacity: .9; }
+  60%  { opacity: .45; }
+  to   { transform: scale(1); opacity: 0; }
+}
+
+/* ---------- mobile menu stagger (only while .fx-ui-stagger is applied) ---------- */
+.nav.fx-ui-stagger a {
+  animation: fx-ui-nav-item-in .34s var(--fx-ui-spring, cubic-bezier(.22, 1, .36, 1)) backwards;
+  animation-delay: calc(var(--fx-ui-stagger-i, 0) * 45ms);
+}
+
+@keyframes fx-ui-nav-item-in {
+  from { opacity: 0; transform: translateY(-9px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- copy success pulse ---------- */
+.btn-copy.fx-ui-pulse {
+  animation: fx-ui-copy-pulse .56s var(--fx-ui-spring, cubic-bezier(.22, 1, .36, 1));
+}
+
+@keyframes fx-ui-copy-pulse {
+  0% {
+    scale: 1;
+    box-shadow: 0 0 0 0 rgba(110, 231, 199, .55), 0 0 22px rgba(110, 231, 199, .3);
+  }
+  38% {
+    scale: 1.04;
+    box-shadow: 0 0 0 5px rgba(110, 231, 199, .2), 0 0 22px rgba(110, 231, 199, .35);
+  }
+  100% {
+    scale: 1;
+    box-shadow: 0 0 0 13px rgba(110, 231, 199, 0), 0 0 22px rgba(110, 231, 199, 0);
+  }
+}
+
+/* ---------- radio toggle: pulse ring while .is-playing ---------- */
+.radio-toggle.is-playing:not(:hover) {
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, .95),
+              0 0 0 1px rgba(178, 158, 255, .05) inset,
+              0 0 24px -6px rgba(140, 107, 255, .55);
+}
+
+.radio-toggle.is-playing::after {
+  border-color: rgba(198, 169, 255, .7);
+  animation: fx-ui-radio-ring 1.5s cubic-bezier(.22, .61, .36, 1) infinite;
+}
+
+.radio-toggle.is-playing::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1px solid rgba(110, 231, 199, .42);
+  pointer-events: none;
+  opacity: 0;
+  animation: fx-ui-radio-ring 1.5s cubic-bezier(.22, .61, .36, 1) infinite;
+  animation-delay: .75s;
+}
+
+@keyframes fx-ui-radio-ring {
+  0%   { opacity: 0;   transform: scale(.9); }
+  22%  { opacity: .72; }
+  100% { opacity: 0;   transform: scale(1.46); }
+}
+
+/* ---------- reduced motion: nothing moves, nothing rings ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .nav-cta {
+    translate: none !important;
+  }
+
+  .nav > a:not(.nav-cta):hover {
+    animation: none !important;
+    filter: none !important;
+  }
+
+  .nav.fx-ui-stagger a {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .fx-ui-ripple {
+    display: none !important;
+  }
+
+  .btn-copy.fx-ui-pulse {
+    animation: none !important;
+    scale: none !important;
+  }
+
+  .radio-toggle.is-playing::before,
+  .radio-toggle.is-playing::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}

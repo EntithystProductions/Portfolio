@@ -8,7 +8,10 @@
   'use strict';
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const raf2 = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const onMediaChange = (mql, handler) => {
+    if (typeof mql.addEventListener === 'function') mql.addEventListener('change', handler);
+    else if (typeof mql.addListener === 'function') mql.addListener(handler);
+  };
 
   /* ======================================================================
      1. Christmas lights — SVG bulbs on a sagging wire
@@ -23,11 +26,23 @@
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const buildLights = (host) => {
-    const width = Math.max(120, Math.round(host.clientWidth));
-    if (!width) return;
+  let lightUid = 0;
+  const lightsSize = new WeakMap();
 
+  const buildLights = (host) => {
+    const rawWidth = Math.round(host.clientWidth);
+    if (!host.isConnected || rawWidth < 1) return;
+
+    const width = Math.max(120, rawWidth);
     const height = Math.max(18, Math.round(host.clientHeight));
+
+    // skip the rebuild (and the bulb animation restart) when nothing resized
+    const size = `${width}x${height}`;
+    if (lightsSize.get(host) === size) return;
+    lightsSize.set(host, size);
+    lightUid += 1;
+    const uid = lightUid;
+
     const period = 168;                       // distance between wire anchors
     const sag = Math.min(9, height * 0.34);   // how far the wire drops
     const baseY = 4;
@@ -55,7 +70,7 @@
     const defs = document.createElementNS(SVG_NS, 'defs');
     BULB_COLORS.forEach((c) => {
       const g = document.createElementNS(SVG_NS, 'radialGradient');
-      g.setAttribute('id', `lg-${c.name}`);
+      g.setAttribute('id', `lg-${c.name}-${uid}`);
       g.innerHTML =
         `<stop offset="0%" stop-color="${c.hex}" stop-opacity=".95"/>` +
         `<stop offset="42%" stop-color="${c.hex}" stop-opacity=".42"/>` +
@@ -87,7 +102,7 @@
       glow.setAttribute('cx', '0');
       glow.setAttribute('cy', '8');
       glow.setAttribute('r', '12');
-      glow.setAttribute('fill', `url(#lg-${colour.name})`);
+      glow.setAttribute('fill', `url(#lg-${colour.name}-${uid})`);
       glow.style.setProperty('--d', `${delay}s`);
 
       const socket = document.createElementNS(SVG_NS, 'rect');
@@ -149,11 +164,20 @@
   const rnd = (a, b) => a + Math.random() * (b - a);
   const smooth = (t) => t * t * (3 - 2 * t);
 
+  let capsSignature = '';
+
   const buildCaps = () => {
+    const hosts = capHosts.filter((host) => host.isConnected);
+    // nothing to regenerate when every panel kept its width
+    const signature = hosts.map((host) => Math.round(host.clientWidth)).join(',');
+    if (signature === capsSignature) return;
+    capsSignature = signature;
     caps.length = 0;
 
-    capHosts.forEach((host, index) => {
-      host.querySelector(':scope > .snowcap')?.remove();
+    hosts.forEach((host, index) => {
+      [...host.children].forEach((child) => {
+        if (child.classList.contains('snowcap')) child.remove();
+      });
 
       const w = Math.round(host.clientWidth);
       if (w < 60) return;
@@ -416,6 +440,12 @@
 
   const measureCaps = () => {
     caps.forEach((cap) => {
+      if (!cap.host.isConnected) {
+        cap.top = -Infinity;
+        cap.left = 0;
+        cap.right = 0;
+        return;
+      }
       const r = cap.host.getBoundingClientRect();
       cap.top = r.top;
       cap.left = r.left;
@@ -494,7 +524,8 @@
     capsTimer = setTimeout(buildCaps, 200);
   });
 
-  window.addEventListener('load', () => buildCaps(), { once: true });
+  if (document.readyState === 'complete') buildCaps();
+  else window.addEventListener('load', () => buildCaps(), { once: true });
 
   /* ======================================================================
      2b. Falling snow — four planes, gusting wind, glints, landing impacts
@@ -502,9 +533,10 @@
 
   const snowHost = document.getElementById('snow');
 
-  if (snowHost) {
+  const initSnow = (snowHost) => {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
     snowHost.appendChild(canvas);
 
     const sprite = (size, paint) => {
@@ -599,16 +631,29 @@
     let gustPeak = 0;
     let nextGust = 1.5;
     const pointer = { x: -9999, y: -9999, on: false };
+    const hits = [];
+
+    const MAX_CANVAS_PIXELS = 8e6;   // cap the backing store on 4K / HiDPI panels
 
     const seed = () => {
       DPR = Math.min(window.devicePixelRatio || 1, 2);
-      W = snowHost.clientWidth;
-      H = snowHost.clientHeight;
+      W = Math.max(0, snowHost.clientWidth);
+      H = Math.max(0, snowHost.clientHeight);
+      if (!W || !H) {
+        flakes = [];
+        canvas.width = 0;
+        canvas.height = 0;
+        return;
+      }
+      const area = W * H;
+      if (area * DPR * DPR > MAX_CANVAS_PIXELS) {
+        DPR = Math.max(1, Math.sqrt(MAX_CANVAS_PIXELS / area));
+      }
       canvas.width = Math.round(W * DPR);
       canvas.height = Math.round(H * DPR);
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-      const density = Math.max(70, Math.min(320, Math.round((W * H) / 11000)));
+      const density = Math.max(70, Math.min(320, Math.round(area / 11000)));
       flakes = [];
 
       LAYERS.forEach((L, li) => {
@@ -662,7 +707,7 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      const hits = [];
+      hits.length = 0;
 
       for (const f of flakes) {
         const prevY = f.y;
@@ -751,7 +796,7 @@
     };
 
     const start = () => {
-      if (reduceMotion.matches) return;
+      if (reduceMotion.matches || document.hidden) return;
       cancelAnimationFrame(raf);
       last = 0;
       raf = requestAnimationFrame(frame);
@@ -785,21 +830,23 @@
       pointer.on = true;
     }, { passive: true });
 
-    window.addEventListener('pointerleave', () => { pointer.on = false; });
-    window.addEventListener('blur', () => { pointer.on = false; });
+    const releasePointer = () => { pointer.on = false; };
+    document.documentElement.addEventListener('pointerleave', releasePointer);
+    document.addEventListener('pointerleave', releasePointer);
+    window.addEventListener('blur', releasePointer);
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) stop();
       else start();
     });
 
-    if (reduceMotion.addEventListener) {
-      reduceMotion.addEventListener('change', (e) => {
-        if (e.matches) stop();
-        else start();
-      });
-    }
-  }
+    onMediaChange(reduceMotion, (e) => {
+      if (e.matches) stop();
+      else start();
+    });
+  };
+
+  if (snowHost) initSnow(snowHost);
 
   /* ======================================================================
      3. Mobile nav
@@ -818,14 +865,19 @@
     toggle.addEventListener('click', () => {
       setNav(toggle.getAttribute('aria-expanded') !== 'true');
     });
-    nav.addEventListener('click', (e) => { if (e.target.closest('a')) setNav(false); });
+    nav.addEventListener('click', (e) => {
+      const target = e.target instanceof Element ? e.target : null;
+      if (target?.closest('a')) setNav(false);
+    });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
         setNav(false);
         toggle.focus();
       }
     });
-    window.addEventListener('resize', () => { if (window.innerWidth > 820) setNav(false); });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 820 && toggle.getAttribute('aria-expanded') === 'true') setNav(false);
+    });
   }
 
   /* ======================================================================
@@ -836,20 +888,43 @@
   const stage = lightbox?.querySelector('[data-stage]');
   const lightboxTitle = document.getElementById('lightbox-title');
   const closeBtn = lightbox?.querySelector('.lightbox-close');
+  const pageRegions = [...document.querySelectorAll('main, .site-head, .site-foot, .radio')];
   let lastFocus = null;
+
+  const setPageInert = (state) => {
+    pageRegions.forEach((el) => { el.inert = state; });
+  };
 
   let closeTimer = 0;
 
+  const clearStage = () => {
+    if (!stage) return;
+    // pause and release media before it leaves the DOM so audio never outlives the dialog
+    stage.querySelectorAll('video').forEach((video) => {
+      try {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+      } catch {
+        // the element is already torn down; nothing to release
+      }
+    });
+    stage.replaceChildren();
+  };
+
   const closeLightbox = () => {
-    if (!lightbox || lightbox.hidden) return;
+    if (!lightbox || lightbox.hidden || lightbox.classList.contains('is-closing')) return;
 
     const finish = () => {
+      closeTimer = 0;
       lightbox.hidden = true;
       lightbox.classList.remove('is-closing');
-      if (stage) stage.replaceChildren();
+      clearStage();
+      setPageInert(false);
       document.body.style.overflow = '';
-      lastFocus?.focus?.();
+      const focusTarget = lastFocus;
       lastFocus = null;
+      if (focusTarget && focusTarget.isConnected) focusTarget.focus({ preventScroll: true });
     };
 
     if (reduceMotion.matches) { finish(); return; }
@@ -862,22 +937,29 @@
   const openLightbox = (label, node) => {
     if (!lightbox || !stage) return;
     clearTimeout(closeTimer);
+    closeTimer = 0;
     lightbox.classList.remove('is-closing');
-    lastFocus = document.activeElement;
+    if (lightbox.hidden) lastFocus = document.activeElement;
     if (lightboxTitle) lightboxTitle.textContent = label;
+    clearStage();
     stage.replaceChildren(node);
     lightbox.hidden = false;
+    setPageInert(true);
     document.body.style.overflow = 'hidden';
     closeBtn?.focus();
   };
 
   document.addEventListener('click', (e) => {
-    const trigger = e.target.closest('[data-youtube], [data-video]');
+    const target = e.target instanceof Element ? e.target : null;
+    const trigger = target?.closest('[data-youtube], [data-video]');
     if (!trigger) return;
 
     const yt = trigger.dataset.youtube;
     const mp4 = trigger.dataset.video;
-    const label = trigger.getAttribute('aria-label') || 'Now playing';
+    // prefer the card heading over the trigger's aria-label ("Play ...") so the
+    // dialog title and iframe title read as the piece's name
+    const heading = trigger.closest('.card')?.querySelector('h3');
+    const label = (heading?.textContent || trigger.getAttribute('aria-label') || 'Now playing').trim();
 
     if (yt) {
       const frame = document.createElement('iframe');
@@ -893,6 +975,8 @@
     if (mp4) {
       const video = document.createElement('video');
       video.src = mp4;
+      video.poster = mp4.replace(/\.mp4$/i, '.jpg');
+      video.title = label;
       video.controls = true;
       video.autoplay = true;
       video.playsInline = true;
@@ -903,22 +987,77 @@
 
   closeBtn?.addEventListener('click', closeLightbox);
   lightbox?.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox || lightbox.hidden) return;
+    if (e.key === 'Escape') { closeLightbox(); return; }
+    if (e.key !== 'Tab') return;
+
+    const focusables = [...lightbox.querySelectorAll('a[href], button:not([disabled]), video[controls], iframe, input, [tabindex]:not([tabindex="-1"])')]
+      .filter((el) => el.getClientRects().length > 0);
+    if (!focusables.length) { e.preventDefault(); return; }
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || !lightbox.contains(active))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (active === last || !lightbox.contains(active))) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
 
   /* ======================================================================
      5. Suite timecode
      ====================================================================== */
 
   const tc = document.querySelector('[data-timecode]');
-  if (tc && !reduceMotion.matches) {
-    let frames = 0;
+  if (tc) {
+    const FPS = 30;
     const pad = (n) => String(n).padStart(2, '0');
-    const tick = () => {
-      frames = (frames + 1) % (30 * 60 * 60);
-      tc.textContent = `00:${pad(Math.floor(frames / 1800) % 60)}:${pad(Math.floor(frames / 30) % 60)}:${pad(frames % 30)}`;
-      setTimeout(tick, 1000 / 30);
+    let tcRaf = 0;
+    let tcStart = 0;
+    let tcShown = -1;
+    let tcVisible = true;
+
+    const tick = (now) => {
+      tcRaf = 0;
+      if (!tc.isConnected || reduceMotion.matches || !tcVisible) return;
+      if (!tcStart) tcStart = now + 700;
+      if (now >= tcStart) {
+        const frames = (Math.floor(((now - tcStart) * FPS) / 1000) + 1) % (FPS * 60 * 60);
+        if (frames !== tcShown) {
+          tcShown = frames;
+          tc.textContent = `00:${pad(Math.floor(frames / 1800) % 60)}:${pad(Math.floor(frames / 30) % 60)}:${pad(frames % 30)}`;
+        }
+      }
+      tcRaf = requestAnimationFrame(tick);
     };
-    setTimeout(tick, 700);
+
+    const startTc = () => {
+      if (tcRaf || reduceMotion.matches || !tcVisible) return;
+      tcRaf = requestAnimationFrame(tick);
+    };
+
+    const suite = tc.closest('.suite');
+    if ('IntersectionObserver' in window && suite) {
+      new IntersectionObserver((entries) => {
+        tcVisible = entries[0].isIntersecting;
+        if (tcVisible) startTc();
+        else { cancelAnimationFrame(tcRaf); tcRaf = 0; }
+      }, { threshold: 0 }).observe(suite);
+    }
+
+    startTc();
+    onMediaChange(reduceMotion, (e) => {
+      if (e.matches) {
+        cancelAnimationFrame(tcRaf);
+        tcRaf = 0;
+      } else {
+        startTc();
+      }
+    });
   }
 
   /* ======================================================================
@@ -927,9 +1066,12 @@
 
   const wave = document.querySelector('[data-wave]');
   if (wave) {
+    let waveWidth = -1;
+
     const drawWave = () => {
       const w = Math.round(wave.clientWidth);
-      if (w < 20) return;
+      if (w < 20 || w === waveWidth) return;
+      waveWidth = w;
 
       const count = Math.max(24, Math.min(120, Math.round(w / 4)));
       const frag = document.createDocumentFragment();
@@ -939,7 +1081,6 @@
         const env = Math.sin((i / Math.max(1, count - 1)) * Math.PI);
         const h = (0.16 + Math.random() * 0.58) * (0.42 + env * 0.9);
         bar.style.setProperty('--h', `${Math.round(h * 100)}%`);
-        bar.style.setProperty('--wmin', `${Math.round(h * 44)}%`);
         bar.style.setProperty('--wd', `${(1.1 + Math.random() * 1.9).toFixed(2)}s`);
         bar.style.setProperty('--wdel', `${(-Math.random() * 3).toFixed(2)}s`);
         frag.appendChild(bar);
@@ -970,17 +1111,39 @@
 
   const intro = document.getElementById('intro');
   if (intro) {
+    let timer = 0;
+    let removeTimer = 0;
+    const introSkip = intro.querySelector('.intro-skip');
+    // keep the page behind the overlay out of the tab order while it runs
+    pageRegions.forEach((el) => { el.inert = true; });
+    introSkip?.focus({ preventScroll: true });
+
+    const onKey = (e) => {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') dismiss();
+    };
+
+    const onPageShow = (e) => {
+      if (e.persisted) dismiss();
+    };
+
     const dismiss = () => {
+      clearTimeout(timer);
+      document.removeEventListener('keydown', onKey);
       if (intro.classList.contains('is-gone')) return;
       intro.classList.add('is-gone');
       intro.setAttribute('aria-hidden', 'true');
-      setTimeout(() => intro.remove(), 80);
+      pageRegions.forEach((el) => { el.inert = false; });
+      clearTimeout(removeTimer);
+      removeTimer = setTimeout(() => {
+        intro.remove();
+        window.removeEventListener('pageshow', onPageShow);
+      }, 80);
     };
-    const timer = setTimeout(dismiss, 2700);
+
+    timer = setTimeout(dismiss, 3100);
     intro.addEventListener('click', dismiss);
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') dismiss();
-    }, { once: true });
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('pageshow', onPageShow);
     window.addEventListener('pagehide', () => clearTimeout(timer), { once: true });
   }
 
@@ -1015,8 +1178,13 @@
   if (radio && radioAudio && radioToggle && radioPanel) {
     let index = 1;
 
+    // belt and suspenders: `loop` on the audio element would stop `ended` from
+    // ever firing and fight the playlist advance below — JS drives track changes
+    radioAudio.loop = false;
+
     const paint = () => {
       const t = TRACKS[index];
+      if (!t) return;
       if (radioTitle) radioTitle.textContent = t.title;
       if (radioArtist) radioArtist.textContent = t.artist;
       if (radioAudio.dataset.src !== t.src) {
@@ -1033,20 +1201,37 @@
       radioToggle.classList.toggle('is-playing', playing);
     };
 
+    const playTrack = () => {
+      const attempt = radioAudio.play();
+      if (attempt && typeof attempt.then === 'function') {
+        attempt.then(paintIcon).catch(paintIcon);
+      } else {
+        paintIcon();
+      }
+    };
+
+    const applyVolume = (raw) => {
+      if (raw === '' || raw === null || raw === undefined) return;
+      const value = Number(raw);
+      if (!Number.isFinite(value)) return;
+      radioAudio.volume = Math.min(1, Math.max(0, value / 100));
+    };
+
     const openPanel = (open) => {
       radioPanel.hidden = !open;
       radioToggle.setAttribute('aria-expanded', String(open));
+      if (!open && radioPanel.contains(document.activeElement)) radioToggle.focus();
     };
 
     paint();
-    radioAudio.volume = (Number(radioVolume?.value) || 55) / 100;
+    applyVolume(radioVolume ? radioVolume.value : 55);
 
     radioToggle.addEventListener('click', () => {
       const nextOpen = radioPanel.hidden;
       openPanel(nextOpen);
       if (nextOpen && radioAudio.paused) {
         paint();
-        radioAudio.play().then(paintIcon).catch(() => {});
+        playTrack();
       }
     });
 
@@ -1055,30 +1240,31 @@
     radioPlay?.addEventListener('click', () => {
       if (radioAudio.paused) {
         paint();
-        radioAudio.play().then(paintIcon).catch(() => {});
+        playTrack();
       } else {
         radioAudio.pause();
       }
     });
 
     radioNext?.addEventListener('click', () => {
+      // capture before paint(): loading a new source resets the element to paused
+      const wasPlaying = !radioAudio.paused && !radioAudio.ended;
       index = (index + 1) % TRACKS.length;
       paint();
-      if (!radioAudio.paused) radioAudio.play().catch(() => {});
-      paintIcon();
+      if (wasPlaying) playTrack();
+      else paintIcon();
     });
 
-    radioVolume?.addEventListener('input', (e) => {
-      radioAudio.volume = Number(e.target.value) / 100;
-    });
+    radioVolume?.addEventListener('input', (e) => applyVolume(e.target.value));
 
     radioAudio.addEventListener('play', paintIcon);
     radioAudio.addEventListener('pause', paintIcon);
     radioAudio.addEventListener('ended', () => {
       index = (index + 1) % TRACKS.length;
       paint();
-      radioAudio.play().catch(() => {});
+      playTrack();
     });
+    radioAudio.addEventListener('error', paintIcon);
 
     const paintProgress = () => {
       if (!radioProgress) return;
@@ -1103,7 +1289,11 @@
   const progressFill = document.querySelector('[data-progress]');
   const navLinks = [...document.querySelectorAll('.nav a[href^="#"]:not(.nav-cta)')];
   const navTargets = navLinks
-    .map((link) => ({ link, section: document.querySelector(link.getAttribute('href')) }))
+    .map((link) => {
+      const href = link.getAttribute('href') || '';
+      // getElementById instead of querySelector so odd href values cannot throw
+      return { link, section: href.length > 1 ? document.getElementById(href.slice(1)) : null };
+    })
     .filter((t) => t.section);
 
   let scrollQueued = false;
@@ -1112,14 +1302,16 @@
     scrollQueued = false;
 
     const doc = document.documentElement;
-    const max = doc.scrollHeight - window.innerHeight;
+    const vh = window.innerHeight;
+    const max = doc.scrollHeight - vh;
     const p = max > 8 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
     if (progressFill) progressFill.style.transform = `scaleX(${p.toFixed(4)})`;
 
     // the section whose top has passed a third of the viewport owns the nav
+    const line = vh * 0.34;
     let current = '';
     for (const t of navTargets) {
-      if (t.section.getBoundingClientRect().top <= window.innerHeight * 0.34) {
+      if (t.section.getBoundingClientRect().top <= line) {
         current = t.section.id;
       }
     }
@@ -1143,36 +1335,63 @@
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 
   if (finePointer.matches && !reduceMotion.matches) {
+    const resetTilts = [];
+
     document.querySelectorAll('.card').forEach((card) => {
       let frame = 0;
+      let hovering = false;
+      let px = 0;
+      let py = 0;
       let rx = 0;
       let ry = 0;
 
       const apply = () => {
         frame = 0;
+        if (hovering && !reduceMotion.matches) {
+          // one rect read per frame, then writes — keeps layout thrash off
+          // the pointermove storm and stops the tilt from feeding its own rect
+          const r = card.getBoundingClientRect();
+          if (r.width && r.height) {
+            const x = px - r.left;
+            const y = py - r.top;
+            card.style.setProperty('--mx', `${x.toFixed(0)}px`);
+            card.style.setProperty('--my', `${y.toFixed(0)}px`);
+            rx = ((y / r.height) - 0.5) * -4.5;
+            ry = ((x / r.width) - 0.5) * 4.5;
+          }
+        } else {
+          rx = 0;
+          ry = 0;
+        }
         card.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
         card.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
       };
 
-      card.addEventListener('pointermove', (e) => {
-        const r = card.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-
-        const x = e.clientX - r.left;
-        const y = e.clientY - r.top;
-        card.style.setProperty('--mx', `${x.toFixed(0)}px`);
-        card.style.setProperty('--my', `${y.toFixed(0)}px`);
-
-        rx = ((y / r.height) - 0.5) * -4.5;
-        ry = ((x / r.width) - 0.5) * 4.5;
+      const schedule = () => {
         if (!frame) frame = requestAnimationFrame(apply);
+      };
+
+      card.addEventListener('pointermove', (e) => {
+        if (reduceMotion.matches) return;
+        hovering = true;
+        px = e.clientX;
+        py = e.clientY;
+        schedule();
       }, { passive: true });
 
       card.addEventListener('pointerleave', () => {
-        rx = 0;
-        ry = 0;
-        if (!frame) frame = requestAnimationFrame(apply);
+        hovering = false;
+        schedule();
       });
+
+      resetTilts.push(() => {
+        hovering = false;
+        schedule();
+      });
+    });
+
+    onMediaChange(reduceMotion, (e) => {
+      if (e.matches) resetTilts.forEach((reset) => reset());
     });
   }
 
@@ -1207,14 +1426,17 @@
         // clipboard API is gated outside a secure context — fall back
       }
 
+      const previousFocus = document.activeElement;
       const field = document.createElement('textarea');
       field.value = text;
       field.setAttribute('readonly', '');
       field.style.position = 'fixed';
       field.style.top = '-100px';
+      field.style.left = '-9999px';
       field.style.opacity = '0';
       document.body.appendChild(field);
       field.select();
+      try { field.setSelectionRange(0, text.length); } catch { /* not selectable */ }
 
       try {
         if (document.execCommand('copy')) showCopied();
@@ -1222,6 +1444,10 @@
         // nothing else to try; leave the label alone
       }
       field.remove();
+      // hand focus back to the button so the keyboard flow is not dropped
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+        previousFocus.focus({ preventScroll: true });
+      }
     });
   }
 
@@ -1239,8 +1465,11 @@
     ];
 
     const targets = [];
+    const seen = new Set();
     groups.forEach((list) => {
       list.forEach((el, i) => {
+        if (seen.has(el)) return;
+        seen.add(el);
         el.classList.add('reveal');
         el.style.transitionDelay = `${Math.min(i, 6) * 70}ms`;
         targets.push(el);
@@ -1252,30 +1481,57 @@
       li.style.setProperty('--d', `${i * 130}ms`);
     });
 
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-in');
-        io.unobserve(entry.target);
-      });
-    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+    if (targets.length) {
+      let pending = targets.length;
+      let io = null;
 
-    targets.forEach((el) => io.observe(el));
+      const revealTarget = (el) => {
+        if (!el.classList.contains('is-in')) {
+          el.classList.add('is-in');
+          pending -= 1;
+          // once the entrance finishes, drop the reveal classes and stagger
+          // delay so hover lifts and card transitions stay snappy
+          let settled = false;
+          const settle = (ev) => {
+            if (settled) return;
+            if (ev && ev.target !== el) return;
+            settled = true;
+            el.removeEventListener('transitionend', settle);
+            el.style.transitionDelay = '';
+            el.classList.remove('reveal', 'is-in');
+          };
+          el.addEventListener('transitionend', settle);
+          setTimeout(() => settle(null), 1200);
+        }
+        io.unobserve(el);
+        if (pending <= 0) io.disconnect();
+      };
 
-    // anything already on screen at load should not wait for a scroll
-    requestAnimationFrame(() => {
-      targets.forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.top < window.innerHeight * 0.9) el.classList.add('is-in');
+      io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          revealTarget(entry.target);
+        });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+
+      targets.forEach((el) => io.observe(el));
+
+      // anything already on screen at load should not wait for a scroll;
+      // read every rect first, then write, so the pass lays out once
+      requestAnimationFrame(() => {
+        const cutoff = window.innerHeight * 0.9;
+        const onScreen = targets.filter((el) => el.getBoundingClientRect().top < cutoff);
+        onScreen.forEach(revealTarget);
       });
-    });
+    }
   }
 
   /* ======================================================================
-     13. Keep the header lights sized after fonts settle
+     13. Re-measure the lights once everything (fonts, images) has loaded
      ====================================================================== */
 
-  if (raf2 && lightHosts.length) {
-    window.addEventListener('load', () => lightHosts.forEach(buildLights), { once: true });
+  if (lightHosts.length) {
+    if (document.readyState === 'complete') lightHosts.forEach(buildLights);
+    else window.addEventListener('load', () => lightHosts.forEach(buildLights), { once: true });
   }
 })();

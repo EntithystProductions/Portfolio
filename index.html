@@ -7,6 +7,7 @@
 
 <title>Entithyst Productions — Video Editor for Creators</title>
 <meta name="description" content="Entithyst Productions — independent video editing in DaVinci Resolve. Long-form YouTube edits, short-form verticals, gameplay montages and motion typography — built for retention, not filler.">
+<meta name="author" content="Entithyst Productions">
 <link rel="canonical" href="https://entithystproductions.github.io/Portfolio/">
 
 <meta name="theme-color" content="#07060D">
@@ -15,24 +16,34 @@
 <link rel="preconnect" href="https://img.youtube.com">
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
 
-<!-- CONTACT: entithystproductions@gmail.com is set in the contact section, the footer and the JSON-LD above. -->
+<!-- CONTACT: entithystproductions@gmail.com is set in the contact section, the footer and the JSON-LD below. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Entithyst Productions">
 <meta property="og:title" content="Entithyst Productions — Video Editor for Creators">
 <meta property="og:description" content="Long-form YouTube edits, short-form verticals, gameplay montages and motion typography. Written, paced and cut to be watched to the end.">
 <meta property="og:url" content="https://entithystproductions.github.io/Portfolio/">
 <meta property="og:image" content="https://entithystproductions.github.io/Portfolio/assets/cod-clip-01.jpg">
-<meta property="og:image:width" content="960">
-<meta property="og:image:height" content="540">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Call of Duty edit 01 — a frame from an Entithyst Productions montage">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Entithyst Productions — Video Editor for Creators">
-<meta name="twitter:description" content="Long-form YouTube edits, short-form verticals, gameplay montages and motion typography.">
+<meta name="twitter:description" content="Long-form YouTube edits, short-form verticals, gameplay montages and motion typography. Written, paced and cut to be watched to the end.">
 <meta name="twitter:image" content="https://entithystproductions.github.io/Portfolio/assets/cod-clip-01.jpg">
+<meta name="twitter:image:alt" content="Call of Duty edit 01 — a frame from an Entithyst Productions montage">
 
 <link rel="icon" type="image/svg+xml" href="assets/entithyst-favicon.svg">
-<link rel="apple-touch-icon" href="assets/entithyst-favicon.svg">
-<link rel="stylesheet" href="styles.css?v=2026-12-15maj6">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="stylesheet" href="styles.css?v=2026-12-23maj7">
+<link rel="stylesheet" href="assets/anim/fx-scroll.css?v=2026-12-23maj7">
+<link rel="stylesheet" href="assets/anim/fx-hero.css?v=2026-12-23maj7">
+<link rel="stylesheet" href="assets/anim/fx-cards.css?v=2026-12-23maj7">
+<link rel="stylesheet" href="assets/anim/fx-ambient.css?v=2026-12-23maj7">
+<link rel="stylesheet" href="assets/anim/fx-ui.css?v=2026-12-23maj7">
+<link rel="stylesheet" href="assets/anim/fx-stage.css?v=2026-12-23maj7">
 
 <script type="application/ld+json">
 {
@@ -45,7 +56,8 @@
       "alternateName": "Entithyst",
       "url": "https://entithystproductions.github.io/Portfolio/",
       "email": "entithystproductions@gmail.com",
-      "logo": "https://entithystproductions.github.io/Portfolio/assets/entithyst-favicon.svg",
+      "logo": "https://entithystproductions.github.io/Portfolio/assets/icon-512.png",
+      "founder": { "@id": "https://entithystproductions.github.io/Portfolio/#editor" },
       "sameAs": [
         "https://www.youtube.com/@entithyst",
         "https://www.youtube.com/@entithystextras",
@@ -57,28 +69,34 @@
       "@id": "https://entithystproductions.github.io/Portfolio/#editor",
       "name": "Entithyst",
       "jobTitle": "Video Editor",
+      "url": "https://entithystproductions.github.io/Portfolio/",
       "worksFor": { "@id": "https://entithystproductions.github.io/Portfolio/#business" },
-      "knowsAbout": ["Video editing", "DaVinci Resolve", "Short-form content", "Motion graphics", "Sound design"]
+      "knowsAbout": ["Video editing", "DaVinci Resolve", "Short-form content", "Motion graphics", "Sound design"],
+      "sameAs": [
+        "https://www.youtube.com/@entithyst",
+        "https://www.youtube.com/@entithystextras",
+        "https://www.youtube.com/@gggameplaytime"
+      ]
     }
   ]
 }
 </script>
 </head>
 <body>
-<a class="skip" href="#work">Skip to work</a>
+<a class="skip" href="#main-content">Skip to main content</a>
 
 <div class="scroll-progress" aria-hidden="true"><i data-progress></i></div>
 
 <!-- ambient holiday layer -->
 <div class="snow" id="snow" aria-hidden="true"></div>
-<!-- studio opening: runs 2.6s, skippable on any key or click -->
-<div class="intro" id="intro" aria-label="Entithyst studio">
+<!-- studio opening: fades out at 3.1s, skippable on click, Escape, Enter or Space -->
+<div class="intro" id="intro" role="region" aria-label="Entithyst studio">
   <div class="intro-inner">
     <p class="intro-kicker">Independent video editor <span aria-hidden="true">·</span> DaVinci Resolve</p>
     <p class="intro-logo"><span class="logo-word">ENTITHYST<span class="brand-dot">.</span></span><span class="logo-sub">Productions</span></p>
     <p class="intro-seasons">Winter 2026 <span aria-hidden="true">·</span> Holiday edition</p>
     <div class="intro-bar" aria-hidden="true"><i></i></div>
-    <button class="intro-skip" type="button">Skip</button>
+    <button class="intro-skip" type="button">Skip<span class="visually-hidden"> intro</span></button>
   </div>
 </div>
 
@@ -106,7 +124,7 @@
   </div>
 </header>
 
-<main>
+<main id="main-content">
 
   <!-- ───────────────────────── hero ───────────────────────── -->
   <section class="hero" aria-labelledby="hero-title">
@@ -132,7 +150,7 @@
           <a class="btn btn-ghost" href="#work">View the work</a>
         </div>
 
-        <ul class="hero-facts">
+        <ul class="hero-facts" role="list">
           <li><b>DaVinci Resolve</b></li>
           <li><b>16:9 · 9:16 · 2.39:1</b></li>
           <li><b>Long-form &amp; shorts</b></li>
@@ -147,18 +165,24 @@
         <div class="suite-head">
           <span class="suite-dot" aria-hidden="true"></span>
           <span>ENTITHYST PRODUCTIONS<span class="suite-sub"> / EDIT SUITE</span></span>
-          <span class="suite-tc" data-timecode>00:00:00:00</span>
+          <span class="suite-tc" data-timecode aria-hidden="true">00:00:00:00</span>
         </div>
         <div class="suite-body">
           <div class="suite-monitor">
-            <img src="assets/cod-clip-01.jpg" alt="Call of Duty footage in the program monitor" width="960" height="540" fetchpriority="high">
+            <img src="assets/cod-clip-01.jpg" alt="Call of Duty footage in the program monitor" width="1280" height="720" fetchpriority="high">
             <span class="monitor-tag">PROGRAM MONITOR</span>
           </div>
           <div class="suite-pool">
             <span class="pool-label">MEDIA POOL</span>
-            <img src="assets/cod-clip-02.jpg" alt="" width="960" height="540" aria-hidden="true">
-            <img src="assets/minecraft-clip-01.jpg" alt="" width="960" height="540" aria-hidden="true">
-            <img src="assets/minecraft-clip-02.jpg" alt="" width="960" height="540" aria-hidden="true">
+            <img src="assets/cod-clip-02.jpg"
+                 srcset="assets/pool-cod-clip-02.jpg 320w, assets/cod-clip-02.jpg 1280w"
+                 sizes="132px" alt="" width="1280" height="720" aria-hidden="true" loading="lazy" decoding="async">
+            <img src="assets/minecraft-clip-01.jpg"
+                 srcset="assets/pool-minecraft-clip-01.jpg 320w, assets/minecraft-clip-01.jpg 1280w"
+                 sizes="132px" alt="" width="1280" height="720" aria-hidden="true" loading="lazy" decoding="async">
+            <img src="assets/minecraft-clip-02.jpg"
+                 srcset="assets/pool-minecraft-clip-02.jpg 320w, assets/minecraft-clip-02.jpg 1280w"
+                 sizes="132px" alt="" width="1280" height="720" aria-hidden="true" loading="lazy" decoding="async">
           </div>
         </div>
         <div class="suite-timeline" aria-hidden="true">
@@ -240,9 +264,9 @@
 
         <article class="card card-video">
           <button class="thumb" type="button" data-youtube="VVD5z1GAXY8"
-                  aria-label="Play It Took His Sister">
+                  aria-label="Play It Took His Sister…">
             <img src="https://img.youtube.com/vi/VVD5z1GAXY8/maxresdefault.jpg"
-                 alt="Thumbnail for It Took His Sister" width="1280" height="720" loading="lazy" decoding="async">
+                 alt="Thumbnail for It Took His Sister…" width="1280" height="720" loading="lazy" decoding="async">
             <span class="thumb-play" aria-hidden="true"></span>
             <span class="thumb-src">YouTube</span>
             <span class="thumb-watch" aria-hidden="true">Watch<span>↗</span></span>
@@ -274,7 +298,7 @@
         <article class="card card-clip">
           <button class="thumb thumb-16x9" type="button" data-video="assets/cod-clip-01.mp4"
                   aria-label="Play Call of Duty edit 01, 31 seconds">
-            <img src="assets/cod-clip-01.jpg" alt="Frame from Call of Duty edit 01" width="960" height="540" loading="lazy" decoding="async">
+            <img src="assets/cod-clip-01.jpg" alt="Frame from Call of Duty edit 01" width="1280" height="720" loading="lazy" decoding="async">
             <span class="thumb-play" aria-hidden="true"></span>
             <span class="thumb-dur">0:31</span>
           </button>
@@ -288,7 +312,7 @@
         <article class="card card-clip">
           <button class="thumb thumb-16x9" type="button" data-video="assets/cod-clip-02.mp4"
                   aria-label="Play Call of Duty edit 02, 34 seconds">
-            <img src="assets/cod-clip-02.jpg" alt="Frame from Call of Duty edit 02" width="960" height="540" loading="lazy" decoding="async">
+            <img src="assets/cod-clip-02.jpg" alt="Frame from Call of Duty edit 02" width="1280" height="720" loading="lazy" decoding="async">
             <span class="thumb-play" aria-hidden="true"></span>
             <span class="thumb-dur">0:34</span>
           </button>
@@ -302,7 +326,7 @@
         <article class="card card-clip">
           <button class="thumb thumb-16x9" type="button" data-video="assets/cod-clip-03.mp4"
                   aria-label="Play Call of Duty edit 03, 17 seconds">
-            <img src="assets/cod-clip-03.jpg" alt="Frame from Call of Duty edit 03" width="960" height="540" loading="lazy" decoding="async">
+            <img src="assets/cod-clip-03.jpg" alt="Frame from Call of Duty edit 03" width="1280" height="720" loading="lazy" decoding="async">
             <span class="thumb-play" aria-hidden="true"></span>
             <span class="thumb-dur">0:17</span>
           </button>
@@ -316,7 +340,7 @@
         <article class="card card-clip">
           <button class="thumb thumb-16x9" type="button" data-video="assets/minecraft-clip-01.mp4"
                   aria-label="Play Minecraft edit 01, 14 seconds">
-            <img src="assets/minecraft-clip-01.jpg" alt="Frame from Minecraft edit 01" width="960" height="540" loading="lazy" decoding="async">
+            <img src="assets/minecraft-clip-01.jpg" alt="Frame from Minecraft edit 01" width="1280" height="720" loading="lazy" decoding="async">
             <span class="thumb-play" aria-hidden="true"></span>
             <span class="thumb-dur">0:14</span>
           </button>
@@ -330,7 +354,7 @@
         <article class="card card-clip">
           <button class="thumb thumb-16x9" type="button" data-video="assets/minecraft-clip-02.mp4"
                   aria-label="Play Minecraft edit 02, 16 seconds">
-            <img src="assets/minecraft-clip-02.jpg" alt="Frame from Minecraft edit 02" width="960" height="540" loading="lazy" decoding="async">
+            <img src="assets/minecraft-clip-02.jpg" alt="Frame from Minecraft edit 02" width="1280" height="720" loading="lazy" decoding="async">
             <span class="thumb-play" aria-hidden="true"></span>
             <span class="thumb-dur">0:16</span>
           </button>
@@ -346,6 +370,7 @@
             <span class="art-label">GGgameplaytime</span>
             <span class="art-sub">Full channel archive</span>
             <span class="thumb-play" aria-hidden="true"></span>
+            <span class="visually-hidden"> (opens in new tab)</span>
           </a>
           <div class="card-body">
             <p class="card-kicker">More on YouTube</p>
@@ -454,6 +479,7 @@
           <h3>Entithyst</h3>
           <p class="card-desc">Primary uploads and current long-form work.</p>
           <span class="channel-go">Visit channel<span aria-hidden="true">↗</span></span>
+          <span class="visually-hidden"> (opens in new tab)</span>
         </a>
 
         <a class="card card-channel" href="https://www.youtube.com/@entithystextras" target="_blank" rel="noopener noreferrer">
@@ -461,6 +487,7 @@
           <h3>Entithyst Extras</h3>
           <p class="card-desc">Second channel — bonus and side content.</p>
           <span class="channel-go">Visit channel<span aria-hidden="true">↗</span></span>
+          <span class="visually-hidden"> (opens in new tab)</span>
         </a>
 
         <a class="card card-channel" href="https://www.youtube.com/@gggameplaytime" target="_blank" rel="noopener noreferrer">
@@ -468,6 +495,7 @@
           <h3>GGgameplaytime</h3>
           <p class="card-desc">Former gaming channel. Where the Call of Duty edits live.</p>
           <span class="channel-go">Visit archive<span aria-hidden="true">↗</span></span>
+          <span class="visually-hidden"> (opens in new tab)</span>
         </a>
       </div>
     </div>
@@ -493,7 +521,7 @@
           vague idea and a folder of footage, the job is the same: shape it into
           something you're proud to publish.
         </p>
-        <ul class="chips">
+        <ul class="chips" role="list">
           <li>Gaming edits</li>
           <li>Montages</li>
           <li>Highlight reels</li>
@@ -503,7 +531,7 @@
           <li>Thumbnails on request</li>
         </ul>
 
-        <ol class="process">
+        <ol class="process" role="list">
           <li><span>01</span>Brief</li>
           <li><span>02</span>Assembly</li>
           <li><span>03</span>Grade &amp; mix</li>
@@ -523,8 +551,8 @@
           <a class="btn btn-primary btn-block" href="mailto:entithystproductions@gmail.com?subject=Video%20project">
             entithystproductions@gmail.com
           </a>
-          <button class="btn btn-copy" type="button" data-copy="entithystproductions@gmail.com" aria-label="Copy email address">
-            <span data-copy-label>Copy</span>
+          <button class="btn btn-copy" type="button" data-copy="entithystproductions@gmail.com">
+            <span data-copy-label aria-live="polite">Copy</span><span class="visually-hidden"> email address</span>
           </button>
         </div>
 
@@ -573,7 +601,7 @@
   <button class="radio-toggle" type="button" id="radio-toggle" aria-expanded="false" aria-controls="radio-panel">
     <span class="radio-note" aria-hidden="true">&#9835;</span>
     <span class="radio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span class="visually-hidden">Soundtrack</span>
+    <span class="visually-hidden">Soundtrack player</span>
   </button>
 
   <div class="radio-panel" id="radio-panel" hidden>
@@ -582,8 +610,10 @@
       <button class="radio-close" type="button" id="radio-close" aria-label="Close soundtrack">&times;</button>
     </div>
 
-    <p class="radio-title" data-radio-title>Linger</p>
-    <p class="radio-artist" data-radio-artist>Södermalm Strand</p>
+    <div class="radio-now" aria-live="polite" aria-atomic="true">
+      <p class="radio-title" data-radio-title>Linger</p>
+      <p class="radio-artist" data-radio-artist>Södermalm Strand</p>
+    </div>
 
     <div class="radio-progress" aria-hidden="true"><i data-radio-progress></i></div>
 
@@ -591,18 +621,18 @@
       <button class="radio-play" type="button" id="radio-play" aria-label="Play soundtrack">
         <span data-radio-icon aria-hidden="true">&#9654;</span>
       </button>
-      <button class="radio-next" type="button" id="radio-next" aria-label="Next track">Skip</button>
+      <button class="radio-next" type="button" id="radio-next" aria-label="Skip to next track">Skip</button>
     </div>
 
     <label class="radio-volume">
       <span class="visually-hidden">Volume</span>
-      <input type="range" min="0" max="100" value="55" id="radio-volume" aria-label="Volume">
+      <input type="range" min="0" max="100" value="55" id="radio-volume">
     </label>
 
     <p class="radio-credit">Ambient set &middot; press play</p>
   </div>
 
-  <audio id="radio-audio" preload="none" loop></audio>
+  <audio id="radio-audio" preload="none" aria-hidden="true"></audio>
 </aside>
 
 <!-- ───────────────────────── lightbox ───────────────────────── -->
@@ -616,6 +646,12 @@
   </div>
 </div>
 
-<script src="main.js?v=2026-12-15maj6" defer></script>
+<script src="main.js?v=2026-12-23maj7" defer></script>
+<script src="assets/anim/fx-hero.js?v=2026-12-23maj7" defer></script>
+<script src="assets/anim/fx-cards.js?v=2026-12-23maj7" defer></script>
+<script src="assets/anim/fx-scroll.js?v=2026-12-23maj7" defer></script>
+<script src="assets/anim/fx-ambient.js?v=2026-12-23maj7" defer></script>
+<script src="assets/anim/fx-ui.js?v=2026-12-23maj7" defer></script>
+<script src="assets/anim/fx-stage.js?v=2026-12-23maj7" defer></script>
 </body>
 </html>
