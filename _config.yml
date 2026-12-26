@@ -1,0 +1,3 @@
+# Only matters if Pages is set to "Deploy from a branch": keep the editor off the public site.
+exclude:
+  - admin
