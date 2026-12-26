@@ -374,3 +374,6 @@ html.has-cursor .cursor.is-away { opacity: 0; }
 html.is-live .ticker { filter: brightness(1.18) saturate(1.2); }
 html.is-live .status i { animation-duration: .9s; }
 html.is-live .card:hover { box-shadow: 0 24px 60px -20px var(--pink); }
+/* the big footer name always fits its column, so no letter gets cut off */
+.site-foot .shell { container-type: inline-size; }
+.foot-mark { font-size: min(10vw, 7.4rem); font-size: min(10.4cqi, 11.5rem); white-space: nowrap; letter-spacing: -.04em; padding-inline: .05em; }
