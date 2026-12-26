@@ -79,17 +79,20 @@
         {
           "title": "Minecraft edit 02",
           "video": "assets/minecraft-clip-02.mp4",
-          "poster": "assets/minecraft-clip-02.jpg"
+          "poster": "assets/minecraft-clip-02.jpg",
+          "preview": "assets/previews/minecraft-clip-02.mp4"
         },
         {
           "title": "Call of Duty edit 03",
           "video": "assets/cod-clip-03.mp4",
-          "poster": "assets/cod-clip-03.jpg"
+          "poster": "assets/cod-clip-03.jpg",
+          "preview": "assets/previews/cod-clip-03.mp4"
         },
         {
           "title": "Minecraft edit 01",
           "video": "assets/minecraft-clip-01.mp4",
-          "poster": "assets/minecraft-clip-01.jpg"
+          "poster": "assets/minecraft-clip-01.jpg",
+          "preview": "assets/previews/minecraft-clip-01.mp4"
         }
       ]
     },
@@ -174,35 +177,40 @@
           "video": "assets/cod-clip-01.mp4",
           "poster": "assets/cod-clip-01.jpg",
           "kicker": "GGgameplaytime, Call of Duty",
-          "tags": "Montage, 0:31"
+          "tags": "Montage, 0:31",
+          "preview": "assets/previews/cod-clip-01.mp4"
         },
         {
           "title": "Call of Duty edit 02",
           "video": "assets/cod-clip-02.mp4",
           "poster": "assets/cod-clip-02.jpg",
           "kicker": "GGgameplaytime, Call of Duty",
-          "tags": "Montage, 0:34"
+          "tags": "Montage, 0:34",
+          "preview": "assets/previews/cod-clip-02.mp4"
         },
         {
           "title": "Call of Duty edit 03",
           "video": "assets/cod-clip-03.mp4",
           "poster": "assets/cod-clip-03.jpg",
           "kicker": "GGgameplaytime, Call of Duty",
-          "tags": "Montage, 0:17"
+          "tags": "Montage, 0:17",
+          "preview": "assets/previews/cod-clip-03.mp4"
         },
         {
           "title": "Minecraft edit 01",
           "video": "assets/minecraft-clip-01.mp4",
           "poster": "assets/minecraft-clip-01.jpg",
           "kicker": "Entithyst, Minecraft",
-          "tags": "Montage, 0:14"
+          "tags": "Montage, 0:14",
+          "preview": "assets/previews/minecraft-clip-01.mp4"
         },
         {
           "title": "Minecraft edit 02",
           "video": "assets/minecraft-clip-02.mp4",
           "poster": "assets/minecraft-clip-02.jpg",
           "kicker": "Entithyst, Minecraft",
-          "tags": "Montage, 0:16"
+          "tags": "Montage, 0:16",
+          "preview": "assets/previews/minecraft-clip-02.mp4"
         },
         {
           "title": "The complete archive",

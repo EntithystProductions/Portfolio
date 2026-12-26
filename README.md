@@ -1,6 +1,6 @@
 # Entithyst Productions portfolio
 
-Purple static site with a scrubbable timeline hero, a widget editor and a holiday theme.
+The page is laid out as an editing timeline. The bar at the bottom shows every section as a clip: click one, or drag to scrub the whole site.
 
 ## Editing the site
 The editor is **not published** on the live site. It will come back once it has sign-in accounts.
@@ -45,3 +45,13 @@ In the editor, open the site settings and paste your Fiverr address (`https://ww
 
 ## GitHub Pages setting
 In the repository's Settings, under Pages, set **Source** to **GitHub Actions**. With "Deploy from a branch", GitHub publishes this README in place of the site.
+
+## How the design works
+| File | What it does |
+| --- | --- |
+| `crystal.js` | The amethyst in the hero. A WebGL shader traces light through it and shows the hero clips inside. If WebGL is missing, the hero works without it. |
+| `fx.js` | Stretching headings, stacked videos, the format viewer and the draggable reel |
+| `app.js` | The timeline bar, player, radio and hover previews |
+| `holiday.js` | Lights, falling snow, and the snow that settles on the timeline bar |
+| `assets/previews/` | Small silent versions of the clips, used for the crystal and hovering. Add one through the "Small silent version" field in the editor |
+| `assets/fonts/` | Anybody and Hanken Grotesk, both under the Open Font License |
