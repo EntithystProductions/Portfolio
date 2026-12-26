@@ -1,4 +1,4 @@
-// Cloudflare Worker for the private hosted editor: https://entithyst-admin.snowgame.workers.dev
+// Cloudflare Worker for the private hosted editor: https://entithyst-admin.entithystproductions.workers.dev
 // Serves the ADMIN=1 build from _site/ behind Cloudflare Access and exposes /api/* (publishing to GitHub).
 // GITHUB_TOKEN is a Worker secret and is never stored in this file.
 {
@@ -16,7 +16,7 @@
     "run_worker_first": ["/api", "/api/*"]
   },
   "vars": {
-    "TEAM_DOMAIN": "https://icy-boat-0283.cloudflareaccess.com",
-    "POLICY_AUD": "70405c11026e226a4d8adbee1fdd77d57ffad44f5ff428b9bb5ea6a2503701cb"
+    "TEAM_DOMAIN": "https://cold-night-d519.cloudflareaccess.com",
+    "POLICY_AUD": "896a5adf5059c1f5878d6bbaa37ed91011e0f2065bc16091aa1267682be2501f"
   }
 }

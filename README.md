@@ -5,7 +5,7 @@ The page is laid out as an editing timeline. The bar at the bottom shows every s
 ## Editing the site
 The editor is **never part of the public site**: `node build.mjs` (used by GitHub Pages) leaves `admin/` out of `_site/`. Only the hosted editor Worker builds with `ADMIN=1`, and Cloudflare Access blocks every visitor who is not on its short allow list (sign-in codes go to the email address; no GitHub token is typed into the browser).
 
-Open https://entithyst-admin.snowgame.workers.dev/admin/ and sign in with an allowed email.
+Open https://entithyst-admin.entithystproductions.workers.dev/admin/ and sign in with an allowed email.
 
 1. Add, reorder, hide, duplicate or delete widgets. Select one to edit it. The preview updates as you type.
 2. **Publish**. The editor's Worker (`/api/publish`) checks your Access token, then commits `content.json` and any new files under `assets/uploads/` to `EntithystProductions/Portfolio` on `main` using the server-side `GITHUB_TOKEN` secret. GitHub Actions rebuilds the public site and Workers Builds redeploys the editor.
@@ -21,7 +21,7 @@ Then open http://localhost:8000/admin/. There is no `/api` on localhost, so it s
 | Worker code | `worker/index.js` (tests: `node --test worker/index.test.mjs`) |
 | Config | `wrangler.jsonc` (assets from `_site`, `run_worker_first` on `/api`, `TEAM_DOMAIN`, `POLICY_AUD`) |
 | Static build | Workers Builds runs `ADMIN=1 node build.mjs`, then `npx wrangler deploy` on every push to `main` |
-| Access | Zero Trust self-hosted app “Entithyst Admin” on the whole Worker (production + preview URLs), Allow policy lists only the editors' emails. `POLICY_AUD` is that app's AUD tag; `TEAM_DOMAIN` is `https://icy-boat-0283.cloudflareaccess.com` |
+| Access | Zero Trust self-hosted app “Entithyst Admin” on the whole Worker (production + preview URLs), Allow policy lists only the editors' emails. `POLICY_AUD` is that app's AUD tag; `TEAM_DOMAIN` is `https://cold-night-d519.cloudflareaccess.com` |
 | `GITHUB_TOKEN` | Worker secret, set only in Cloudflare (never committed). Fine-grained GitHub token for `EntithystProductions/Portfolio` only, Contents: Read and write. It expires on the date picked when creating it; rotate it in the Cloudflare dashboard when it does |
 
 Order every time the Worker is set up fresh: deploy the Worker and confirm Access blocks signed-out visitors **before** adding `GITHUB_TOKEN`, then add the secret. The Worker refuses every `/api/*` call with 503 until `TEAM_DOMAIN`, `POLICY_AUD`, and `GITHUB_TOKEN` are all present, rejects cross-site requests, and only ever reads or writes `content.json` and `assets/uploads/*` in `EntithystProductions/Portfolio@main`.
