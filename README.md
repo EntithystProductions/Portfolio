@@ -3,16 +3,30 @@
 The page is laid out as an editing timeline. The bar at the bottom shows every section as a clip: click one, or drag to scrub the whole site.
 
 ## Editing the site
-The editor is **not published** on the live site. It will come back once it has sign-in accounts.
+The editor is **never part of the public site**: `node build.mjs` (used by GitHub Pages) leaves `admin/` out of `_site/`. Only the hosted editor Worker builds with `ADMIN=1`, and Cloudflare Access blocks every visitor who is not on its short allow list (sign-in codes go to the email address; no GitHub token is typed into the browser).
 
-To use it on your own computer, run `ADMIN=1 node build.mjs`, then `python3 -m http.server -d _site`, and open http://localhost:8000/admin/.
+Open https://entithyst-admin.snowgame.workers.dev/admin/ and sign in with an allowed email.
 
 1. Add, reorder, hide, duplicate or delete widgets. Select one to edit it. The preview updates as you type.
-2. **Connect GitHub** with a fine-grained token limited to this repository, with Contents set to read and write.
-3. **Publish**. This commits `content.json` and any new files; GitHub Actions rebuilds the site.
+2. **Publish**. The editor's Worker (`/api/publish`) checks your Access token, then commits `content.json` and any new files under `assets/uploads/` to `EntithystProductions/Portfolio` on `main` using the server-side `GITHUB_TOKEN` secret. GitHub Actions rebuilds the public site and Workers Builds redeploys the editor.
 
-Publishing to `main` goes live. To review first, set another branch when connecting.
-Never share the token. Only tick "Keep me connected" on your own computer.
+To preview on your own computer without publishing:
+    ADMIN=1 node build.mjs
+    python3 -m http.server -d _site 8000
+Then open http://localhost:8000/admin/. There is no `/api` on localhost, so it shows “Publishing unavailable”; your edits stay in the browser draft.
+
+### Hosted editor Worker (`entithyst-admin`)
+| Piece | Where |
+|---|---|
+| Worker code | `worker/index.js` (tests: `node --test worker/index.test.mjs`) |
+| Config | `wrangler.jsonc` (assets from `_site`, `run_worker_first` on `/api`, `TEAM_DOMAIN`, `POLICY_AUD`) |
+| Static build | Workers Builds runs `ADMIN=1 node build.mjs`, then `npx wrangler deploy` on every push to `main` |
+| Access | Zero Trust self-hosted app “Entithyst Admin” on the whole Worker (production + preview URLs), Allow policy lists only the editors' emails. `POLICY_AUD` is that app's AUD tag; `TEAM_DOMAIN` is `https://icy-boat-0283.cloudflareaccess.com` |
+| `GITHUB_TOKEN` | Worker secret, set only in Cloudflare (never committed). Fine-grained GitHub token for `EntithystProductions/Portfolio` only, Contents: Read and write. It expires on the date picked when creating it; rotate it in the Cloudflare dashboard when it does |
+
+Order every time the Worker is set up fresh: deploy the Worker and confirm Access blocks signed-out visitors **before** adding `GITHUB_TOKEN`, then add the secret. The Worker refuses every `/api/*` call with 503 until `TEAM_DOMAIN`, `POLICY_AUD`, and `GITHUB_TOKEN` are all present, rejects cross-site requests, and only ever reads or writes `content.json` and `assets/uploads/*` in `EntithystProductions/Portfolio@main`.
+
+Deploy manually (only if you are not using Workers Builds): `ADMIN=1 node build.mjs`, then `npx wrangler deploy`.
 
 ## Holiday theme
 On from December 1 to January 15 (visitor's date): garland lights, snow, snow on the panels,
@@ -26,7 +40,8 @@ Each widget can also be set to show only in, or only outside, the holidays.
 | `template.html`, `render.js` | Page shell and widget renderers (also used by the editor preview) |
 | `styles.css`, `app.js` | Design and motion |
 | `season.js`, `holiday.js`, `holiday.css` | Holiday layer |
-| `admin/` | The editor |
+| `admin/` | The editor (bundled into `_site/` only when `ADMIN=1`; hosted behind Cloudflare Access) |
+| `worker/`, `wrangler.jsonc` | The private editor Worker `entithyst-admin` and its `/api/*` publishing endpoints |
 | `build.mjs` | Builds `_site/`; fails if `content.json` names a missing file |
 
 ## Run locally

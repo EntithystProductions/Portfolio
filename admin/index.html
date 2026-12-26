@@ -12,11 +12,11 @@
 <header class="bar">
   <h1>Site editor</h1>
   <p class="save-state" data-state aria-live="polite">Loading your site…</p>
+  <p class="account" data-account aria-live="polite">Checking sign-in…</p>
   <div class="bar-actions">
     <button type="button" data-undo disabled>Undo</button>
     <button type="button" data-redo disabled>Redo</button>
     <button type="button" data-open="settings">Site settings</button>
-    <button type="button" data-open="connect">Connect GitHub</button>
     <button type="button" class="primary" data-publish>Publish</button>
   </div>
 </header>
@@ -54,24 +54,6 @@
 <dialog data-dialog="settings" aria-labelledby="settings-title">
   <div class="dialog-head"><h2 id="settings-title">Site settings</h2><button type="button" data-close>Done</button></div>
   <div data-settings></div>
-</dialog>
-
-<dialog data-dialog="connect" aria-labelledby="connect-title">
-  <form data-connect>
-    <div class="dialog-head"><h2 id="connect-title">Connect GitHub</h2><button type="button" data-close>Close</button></div>
-    <p>Publishing saves your changes to the website's GitHub repository. You need a fine-grained access token.</p>
-    <ol>
-      <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a token on GitHub</a>.</li>
-      <li>Set the resource owner to the account that owns the site, and give it access to this repository only.</li>
-      <li>Under repository permissions, set Contents to "Read and write".</li>
-    </ol>
-    <label>Repository <input name="repo" required value="EntithystProductions/Portfolio"></label>
-    <label>Branch <input name="branch" required value="main"></label>
-    <label>Access token <input name="token" type="password" required autocomplete="off"></label>
-    <label class="check"><input type="checkbox" name="remember"> Keep me connected on this device (only on your own computer)</label>
-    <p class="error" data-connect-error role="alert"></p>
-    <div class="actions"><button type="submit" class="primary">Connect</button><button type="button" data-disconnect>Disconnect</button></div>
-  </form>
 </dialog>
 
 <div class="toast" data-toast role="status" hidden></div>
