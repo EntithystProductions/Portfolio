@@ -15,7 +15,9 @@ await rm('_site', { recursive: true, force: true });
 await mkdir('_site', { recursive: true });
 for (const file of files) await cp(file, `_site/${file}`);
 await cp('assets', '_site/assets', { recursive: true });
-await cp('admin', '_site/admin', { recursive: true });
+// The editor stays off the public site until it has real sign-in accounts.
+// To use it on your own computer: ADMIN=1 node build.mjs, then serve _site.
+if (process.env.ADMIN === '1') await cp('admin', '_site/admin', { recursive: true });
 await writeFile('_site/index.html', renderPage(content, template, version));
 await writeFile('_site/.nojekyll', '');
 

@@ -3,7 +3,9 @@
 Purple static site with a scrubbable timeline hero, a widget editor and a holiday theme.
 
 ## Editing the site
-Open `/admin/` on the live site (https://entithystproductions.github.io/Portfolio/admin/).
+The editor is **not published** on the live site. It will come back once it has sign-in accounts.
+
+To use it on your own computer, run `ADMIN=1 node build.mjs`, then `python3 -m http.server -d _site`, and open http://localhost:8000/admin/.
 
 1. Add, reorder, hide, duplicate or delete widgets. Select one to edit it. The preview updates as you type.
 2. **Connect GitHub** with a fine-grained token limited to this repository, with Contents set to read and write.
@@ -40,3 +42,6 @@ In the editor, open the site settings and paste your Fiverr address (`https://ww
 `fx.js` holds the mouse effects. They switch off for visitors who ask for reduced motion.
 
 `music.js` reads the radio so the dots, headline, lights and snow move with it. `holiday.js` draws the light strings and snow.
+
+## GitHub Pages setting
+In the repository's Settings, under Pages, set **Source** to **GitHub Actions**. With "Deploy from a branch", GitHub publishes this README in place of the site.
