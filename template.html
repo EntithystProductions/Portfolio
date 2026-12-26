@@ -19,7 +19,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="styles.css?v={{v}}">
 <link rel="stylesheet" href="holiday.css?v={{v}}">
 <script src="season.js?v={{v}}"></script>
@@ -27,11 +27,12 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
+<canvas class="field" data-field aria-hidden="true"></canvas>
 <div class="progress" aria-hidden="true"><i data-progress></i></div>
 <div class="snow holiday-only" id="snow" aria-hidden="true"></div>
 
 <div class="intro" id="intro">
-  <p class="intro-greeting holiday-only">{{greeting}}</p>
+  <p class="intro-greeting">Welcome in<span class="holiday-only">. {{greeting}}</span></p>
   <p class="intro-logo">{{brand}}<b>.</b></p>
   <p class="intro-sub">{{brandSub}}</p>
   <button type="button" class="intro-skip">Skip intro</button>
@@ -41,6 +42,7 @@
   <span class="lights holiday-only" data-lights aria-hidden="true"></span>
   <div class="shell head-inner">
     <a class="brand" href="#top" aria-label="{{name}}, back to top"><strong>{{brand}}<b>.</b></strong><small>{{brandSub}}</small></a>
+    {{cta}}
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav" aria-label="Primary"><span class="nav-pill" aria-hidden="true"></span>{{nav}}</nav>
   </div>
@@ -56,12 +58,16 @@
     <p class="foot-mark" aria-hidden="true">{{brand}}<b>.</b></p>
     <div class="foot-row">
       <p>{{name}}. {{tagline}}</p>
-      <p><a href="mailto:{{email}}">{{email}}</a></p>
+      {{footmail}}
       <p><button type="button" class="link-btn" data-sound aria-pressed="true">Sound effects on</button></p>
       <p><a href="#top">Back to top</a></p>
     </div>
   </div>
 </footer>
+
+<div class="dock" data-dock>{{dock}}</div>
+
+<div class="cursor" data-cursor aria-hidden="true"><i></i><span></span></div>
 
 <aside class="radio" data-radio aria-label="Soundtrack" hidden>
   <div class="radio-panel" id="radio-panel" hidden>
@@ -85,6 +91,7 @@
 
 <script type="application/json" id="tracks">{{radio}}</script>
 <script src="holiday.js?v={{v}}" defer></script>
+<script src="fx.js?v={{v}}" defer></script>
 <script src="app.js?v={{v}}" defer></script>
 </body>
 </html>

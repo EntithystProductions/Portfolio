@@ -211,13 +211,14 @@ function drawEditor() {
 
 const SETTINGS = [
   ['name', 'Business name'], ['brand', 'Logo word'], ['brandSub', 'Logo second line'], ['title', 'Browser tab title'],
-  ['description', 'Description for search and link previews', 'area'], ['email', 'Contact email'], ['tagline', 'Footer line'], ['greeting', 'Holiday greeting'],
+  ['description', 'Description for search and link previews', 'area'], ['fiverr', 'Your Fiverr link (https://www.fiverr.com/…). Turns the main buttons into “Order on Fiverr”'], ['email', 'Contact email'], ['tagline', 'Footer line'], ['greeting', 'Holiday greeting'],
 ];
 function drawSettings() {
   const site = content.site;
   const holiday = { key: 'holiday', label: 'Christmas theme', type: 'select', options: [['auto', 'Automatic: December 1 to January 15'], ['on', 'Always on'], ['off', 'Off']] };
   const tracks = { key: 'tracks', label: 'Radio tracks', type: 'list', itemName: 'track', titleKey: 'title', fields: [{ key: 'title', label: 'Title' }, { key: 'artist', label: 'Artist' }, { key: 'src', label: 'Audio file link' }] };
-  $('[data-settings]').replaceChildren(control(holiday, site, changed),
+  const mail = { key: 'showEmail', label: 'Show your email once the Fiverr link is set', type: 'select', options: [['yes', 'Yes'], ['no', 'No, send everyone to Fiverr']] };
+  $('[data-settings]').replaceChildren(control(holiday, site, changed), control(mail, site, changed),
     ...SETTINGS.map(([key, label, type]) => control({ key, label, type }, site, changed)),
     listEditor(tracks, site, changed, drawSettings));
 }
