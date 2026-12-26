@@ -1,4 +1,4 @@
-/* Holiday layer: swinging light strings, snow drifts on panels, falling snow.
+/* Holiday layer: swinging light strings, snow drifts on panels, and snow that piles up on the timeline.
    Runs only while <html> has the "holiday" class (December 1 to January 15).
    All three move with the mouse, the scroll and the radio (window.Music). */
 (() => {
@@ -102,7 +102,7 @@
   }
 
   /* ---------- drifts: one smooth bank along the top edge of each panel ---------- */
-  const capHosts = $all('.card, .monitor, .contact-card');
+  const capHosts = $all('.track-clip, .stack-card, .card');
   const drift = (host, index) => {
     const w = Math.round(host.clientWidth);
     if (w < 80 || host.dataset.cap === String(w)) return;
@@ -188,6 +188,57 @@
   };
   if (ctx) { host.appendChild(canvas); seed(); addEventListener('resize', seed); }
 
+  /* ---------- the pile: snow settles on the timeline, and the playhead plows through it ---------- */
+  const dock = document.querySelector('[data-dock]');
+  const CELL = 5, DEEP = 24;
+  let pile = new Float32Array(0), floor = 0, plow = null;
+  const lay = () => {
+    const n = Math.ceil(innerWidth / CELL) + 2;
+    if (pile.length === n) { floor = innerHeight - (dock?.offsetHeight || 0); return; }
+    pile = Float32Array.from({ length: n }, (_, i) => 6 + Math.sin(i * .05) * 2.4 + Math.sin(i * .17 + 1) * 1.5 + Math.sin(i * .41) * .8);
+    floor = innerHeight - (dock?.offsetHeight || 0);
+  };
+  lay(); addEventListener('resize', lay);
+  const drop = (x, amount) => { const i = clamp(Math.round(x / CELL), 1, pile.length - 2); if (pile[i] < DEEP) { pile[i] += amount * .5; pile[i - 1] += amount * .25; pile[i + 1] += amount * .25; } };
+  const push = (x, dir, reach, power) => {                    // move snow out of the way, onto the side ahead
+    const c = x / CELL, r = reach / CELL;
+    for (let i = Math.max(1, Math.floor(c - r)); i <= Math.min(pile.length - 2, c + r); i += 1) {
+      const take = pile[i] * power * (1 - Math.abs(i - c) / (r + 1));
+      pile[i] -= take;
+      const to = clamp(Math.round(i + (dir || (i < c ? -1 : 1)) * (r + 1 + Math.random() * 3)), 1, pile.length - 2);
+      pile[to] = Math.min(DEEP + 8, pile[to] + take * .92);
+    }
+  };
+  const settle = (dt) => {
+    const bar = window.Timeline?.bar;
+    if (bar) {
+      const r = bar.getBoundingClientRect(), x = r.left + window.Timeline.x * r.width;
+      if (plow !== null && Math.abs(x - plow) > .4) {
+        const dir = Math.sign(x - plow), far = Math.abs(x - plow);
+        for (let s = 0; s <= far; s += 6) push(plow + dir * s, dir, 12, .55);
+        for (let k = 0; k < Math.min(5, far / 4); k += 1) flakes.push({ ...flake(.6), x: x + dir * 8, y: floor - 8, vx: dir * rnd(30, 150), vy: rnd(-170, -60), size: rnd(3, 6), once: true });
+      }
+      plow = x;
+    }
+    if (Math.abs(mouse.y - (floor - 6)) < 26 && performance.now() - mouse.t < 80) push(mouse.x, Math.sign(mouse.vx), 16, .3);
+    for (let i = 1; i < pile.length - 1; i += 1) {            // steep banks slump
+      if (pile[i] > 13) pile[i] -= dt * .35;
+      const d = pile[i] - pile[i + 1];
+      if (Math.abs(d) > 2.2) { const mv = (d - Math.sign(d) * 2.2) * Math.min(.45, dt * 9); pile[i] -= mv; pile[i + 1] += mv; }
+    }
+  };
+  let bank = null;
+  const drawPile = () => {
+    if (!dock) return;
+    bank = ctx.createLinearGradient(0, floor - DEEP, 0, floor + 2);
+    bank.addColorStop(0, '#FFFFFF'); bank.addColorStop(.6, '#EDE5FF'); bank.addColorStop(1, '#B9A3EC');
+    ctx.fillStyle = bank; ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.moveTo(-4, floor + 2);
+    ctx.lineTo(-4, floor - pile[0]);
+    for (let i = 0; i < pile.length - 1; i += 1) { const x = i * CELL; ctx.quadraticCurveTo(x, floor - pile[i], x + CELL / 2, floor - (pile[i] + pile[i + 1]) / 2); }
+    ctx.lineTo(W + 8, floor + 2); ctx.closePath(); ctx.fill();
+  };
+
   let gustAt = 4, gust = 0;
   addEventListener('music:beat', (e) => { flakes.forEach((f) => { f.vy -= f.depth * 26 * e.detail; f.vx += rnd(-22, 22) * f.depth * e.detail; }); });
 
@@ -198,7 +249,10 @@
     const wind = Math.sin(t * .23) * 14 + Math.sin(t * .61 + 2) * 7 + gust;
     const stir = performance.now() - mouse.t < 120;
     ctx.clearRect(0, 0, W, H);
+    settle(dt);
+    if (flakes.some((f) => f.dead)) flakes = flakes.filter((f) => !f.dead);
     for (const f of flakes) {
+      if (f.once) f.vy += 380 * dt;
       if (stir) {
         const dx = f.x - mouse.x, dy = f.y - mouse.y, d = Math.hypot(dx, dy);
         if (d < 130) {
@@ -212,7 +266,8 @@
       f.turn += f.spin * dt * (m ? 1 + m.level * 4 : 1);
       f.x += (f.vx + wind * (.3 + f.depth) + Math.sin(f.phase) * f.sway) * dt;
       f.y += (f.vy + f.fall * (m ? 1 + m.level * .5 : 1)) * dt - scrolled * f.depth * .35;
-      if (f.y > H + 20) { f.y = -20; f.x = rnd(0, W); } else if (f.y < -24) f.y = H + 16;
+      if (dock && f.depth > .35 && f.y > floor - (pile[Math.round(f.x / CELL)] || 0) && f.vy > -20) { drop(f.x, f.size * .16); if (f.once) f.dead = true; f.y = -20; f.x = rnd(0, W); f.vx = f.vy = 0; }
+      else if (f.y > H + 20) { f.y = -20; f.x = rnd(0, W); } else if (f.y < -24) { f.y = rnd(H * .3, floor - 40); f.x = rnd(0, W); }
       if (f.x > W + 20) f.x = -20; else if (f.x < -20) f.x = W + 20;
       const size = f.size * (m ? 1 + m.bass * f.depth * .45 : 1);
       ctx.globalAlpha = f.crystal ? f.alpha * .85 : f.alpha;
@@ -221,12 +276,15 @@
       } else ctx.drawImage(soft, f.x - size / 2, f.y - size / 2, size, size);
     }
     ctx.globalAlpha = 1;
+    drawPile();
   };
 
   let last = performance.now(), lastY = scrollY;
   const frame = (now) => {
     const dt = Math.min(.04, (now - last) / 1000); last = now;
-    const scrolled = scrollY - lastY; lastY = scrollY;
+    const jump = scrollY - lastY; lastY = scrollY;
+    const scrolled = clamp(jump, -90, 90);                    // a jump to another section should not sweep the snow away
+    if (Math.abs(jump) > 2 || scrollY < 120) document.body.classList.toggle('lights-up', jump > 0 && scrollY > 120);
     if (!document.hidden && dt > 0) {
       moveLights(dt, now / 1000, scrolled / dt);
       if (ctx) moveSnow(dt, now / 1000, scrolled);

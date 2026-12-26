@@ -6,7 +6,7 @@
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
 <link rel="canonical" href="{{url}}">
-<meta name="theme-color" content="#0B0714">
+<meta name="theme-color" content="#12082B">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{title}}">
@@ -17,9 +17,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/entithyst-favicon.svg">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="preload" href="assets/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css?v={{v}}">
 <link rel="stylesheet" href="holiday.css?v={{v}}">
 <script src="season.js?v={{v}}"></script>
@@ -27,25 +25,11 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
-<canvas class="field" data-field aria-hidden="true"></canvas>
-<div class="progress" aria-hidden="true"><i data-progress></i></div>
-<div class="snow holiday-only" id="snow" aria-hidden="true"></div>
-
-<div class="intro" id="intro">
-  <p class="intro-greeting">Welcome in<span class="holiday-only">. {{greeting}}</span></p>
-  <p class="intro-logo">{{brand}}<b>.</b></p>
-  <p class="intro-sub">{{brandSub}}</p>
-  <button type="button" class="intro-skip">Skip intro</button>
-</div>
+<span class="lights holiday-only" data-lights aria-hidden="true"></span>
 
 <header class="site-head" id="top">
-  <span class="lights holiday-only" data-lights aria-hidden="true"></span>
-  <div class="shell head-inner">
-    <a class="brand" href="#top" aria-label="{{name}}, back to top"><strong>{{brand}}<b>.</b></strong><small>{{brandSub}}</small></a>
-    {{cta}}
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav class="nav" id="nav" aria-label="Primary"><span class="nav-pill" aria-hidden="true"></span>{{nav}}</nav>
-  </div>
+  <a class="brand" href="#top" aria-label="{{name}}, back to top"><strong>{{brand}}</strong><small>{{brandSub}}</small></a>
+  {{cta}}
 </header>
 
 <main id="main">
@@ -55,34 +39,43 @@
 <footer class="site-foot">
   <div class="shell">
     <p class="foot-greeting holiday-only">{{greeting}}</p>
-    <p class="foot-mark" aria-hidden="true">{{brand}}<b>.</b></p>
+    <p class="foot-mark" data-elastic data-fit="1" aria-hidden="true"><span class="line">{{brand}}</span></p>
     <div class="foot-row">
       <p>{{name}}. {{tagline}}</p>
       {{footmail}}
-      <p><button type="button" class="link-btn" data-sound aria-pressed="true">Sound effects on</button></p>
+      <p><button type="button" class="text-link" data-sound aria-pressed="true">Sound effects on</button></p>
       <p><a href="#top">Back to top</a></p>
     </div>
   </div>
 </footer>
 
-<div class="dock" data-dock>{{dock}}</div>
+<div class="snow holiday-only" id="snow" aria-hidden="true"></div>
 
-<div class="cursor" data-cursor aria-hidden="true"><i></i><span></span></div>
-
-<aside class="radio" data-radio aria-label="Soundtrack" hidden>
-  <div class="radio-panel" id="radio-panel" hidden>
-    <p class="radio-title" data-radio-title></p>
-    <p class="radio-artist" data-radio-artist></p>
-    <div class="radio-bar" aria-hidden="true"><i data-radio-progress></i></div>
-    <div class="radio-row">
-      <button type="button" data-radio-play>Play</button>
-      <button type="button" data-radio-next>Next</button>
-      <label><span class="visually-hidden">Volume</span><input type="range" min="0" max="100" value="45" data-radio-volume></label>
+<div class="dock" data-dock>
+  <p class="readout" aria-hidden="true"><span data-now>Intro</span><b data-timecode>00:00:00</b></p>
+  <nav class="tracks-bar" data-scrub aria-label="Page sections">
+    <div class="v1">{{nav}}</div>
+    <canvas class="a1" data-wave aria-hidden="true"></canvas>
+    <span class="playhead" data-playhead aria-hidden="true"></span>
+  </nav>
+  <div class="radio" data-radio role="group" aria-label="Soundtrack" hidden>
+    <div class="radio-panel" id="radio-panel" hidden>
+      <p class="radio-title" data-radio-title></p>
+      <p class="radio-artist" data-radio-artist></p>
+      <div class="radio-bar" aria-hidden="true"><i data-radio-progress></i></div>
+      <div class="radio-row">
+        <button type="button" data-radio-play>Play</button>
+        <button type="button" data-radio-next>Next</button>
+        <label><span class="visually-hidden">Volume</span><input type="range" min="0" max="100" value="45" data-radio-volume></label>
+      </div>
     </div>
+    <button type="button" class="radio-toggle" aria-expanded="false" aria-controls="radio-panel"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="radio-word">Radio</span></button>
+    <audio preload="none"></audio>
   </div>
-  <button type="button" class="radio-toggle" aria-expanded="false" aria-controls="radio-panel"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Radio</span></button>
-  <audio preload="none"></audio>
-</aside>
+  <div class="dock-cta">{{dock}}</div>
+</div>
+
+<div class="hint" data-hint aria-hidden="true"></div>
 
 <dialog class="lightbox" aria-labelledby="lightbox-title">
   <div class="lightbox-head"><h2 id="lightbox-title">Now playing</h2><button type="button" data-close>Close</button></div>
@@ -91,8 +84,9 @@
 
 <script type="application/json" id="tracks">{{radio}}</script>
 <script src="music.js?v={{v}}" defer></script>
-<script src="holiday.js?v={{v}}" defer></script>
 <script src="fx.js?v={{v}}" defer></script>
+<script src="crystal.js?v={{v}}" defer></script>
+<script src="holiday.js?v={{v}}" defer></script>
 <script src="app.js?v={{v}}" defer></script>
 </body>
 </html>

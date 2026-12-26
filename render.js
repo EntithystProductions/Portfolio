@@ -6,12 +6,12 @@ const list = (key, label, itemName, fields, titleKey = 'title') => ({ key, label
 /* Widget registry: the admin builds its forms from this, so a new widget type only needs an entry here. */
 export const WIDGETS = {
   hero: {
-    name: 'Hero with timeline', icon: '▶', about: 'Headline plus a timeline visitors can scrub through your clips.',
+    name: 'Hero with crystal', icon: '▶', about: 'Headline with a 3D crystal that plays your clips inside it.',
     fields: [
       f('status', 'Availability line'), f('line1', 'Headline, first line'), f('line2', 'Headline, second line'),
       f('sub', 'Intro text', 'area'), f('primary', 'Main button label'), f('primaryLink', 'Main button link'),
       f('secondary', 'Second button label'), f('secondaryLink', 'Second button link'),
-      list('clips', 'Timeline clips', 'clip', [f('title', 'Name'), f('video', 'Video file', 'video'), f('poster', 'Still image', 'image')]),
+      list('clips', 'Clips inside the crystal', 'clip', [f('title', 'Name'), f('video', 'Video file', 'video'), f('preview', 'Small silent version (optional, loads faster)', 'video'), f('poster', 'Still image', 'image')]),
     ],
     defaults: { line1: 'Your idea.', line2: 'Made real.', clips: [] },
   },
@@ -20,16 +20,16 @@ export const WIDGETS = {
     fields: [f('words', 'Words, one per line', 'lines')], defaults: { words: ['Long-form', 'Shorts'] },
   },
   videos: {
-    name: 'Video grid', icon: '▦', about: 'YouTube videos, uploaded clips or links.',
+    name: 'Videos', icon: '▦', about: 'Up to four YouTube videos stack up large. Anything else becomes a sideways reel.',
     fields: [list('items', 'Videos', 'video', [
-      f('title', 'Title'), f('youtube', 'YouTube link or ID'), f('video', 'Or a video file', 'video'),
+      f('title', 'Title'), f('youtube', 'YouTube link or ID'), f('video', 'Or a video file', 'video'), f('preview', 'Small silent version for hovering (optional)', 'video'),
       f('poster', 'Thumbnail (optional for YouTube)', 'image'), f('link', 'Or just a link'),
       f('kicker', 'Small line above the title'), f('desc', 'Description', 'area'), f('tags', 'Tags, comma separated'),
     ])],
     defaults: { title: 'New videos', items: [] },
   },
   cards: {
-    name: 'Cards', icon: '▤', about: 'Services, channels, packages or prices.',
+    name: 'Cards', icon: '▤', about: 'Services get a live format viewer. Cards that all have links become a big link list.',
     fields: [list('items', 'Cards', 'card', [
       f('title', 'Title'), f('tag', 'Small line'), f('desc', 'Description', 'area'),
       f('link', 'Link (makes the card clickable)'), f('linkLabel', 'Link label'),
@@ -130,110 +130,128 @@ const button = (label, link, kind = 'primary') => {
 };
 const img = (src, alt, extra = '') => `<img src="${esc(safeUrl(src))}" alt="${esc(alt)}" width="1280" height="720" loading="lazy" decoding="async"${extra}>`;
 
-const head = (w) => (w.title || w.note ? `<header class="section-head" data-reveal="wipe">
-  <span class="lights" data-lights aria-hidden="true"></span>
-  ${w.title ? `<h2 id="${w.id}-title">${esc(w.title)}</h2>` : ''}
-  ${w.note ? `<p>${esc(w.note)}</p>` : ''}
+const head = (w) => (w.title || w.note ? `<header class="section-head">
+  ${w.title ? `<h2 id="${w.id}-title" data-elastic>${esc(w.title)}</h2>` : ''}
+  ${w.note ? `<p data-reveal>${esc(w.note)}</p>` : ''}
 </header>` : '');
 
 const section = (w, inner, cls = '') => `<section class="section ${cls}" id="${w.id}" data-widget="${w.type}"${w.season && w.season !== 'always' ? ` data-season="${w.season}"` : ''}${w.title ? ` aria-labelledby="${w.id}-title"` : ''}>
 <div class="shell">${head(w)}${inner}</div></section>`;
 
-const videoCard = (v) => {
+const tagList = (v) => {
+  const tags = String(v.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
+  return tags.length ? `<ul class="tags">${tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
+};
+const thumb = (v) => {
   const yt = youtubeId(v.youtube);
   const video = safeUrl(v.video);
   const link = safeUrl(v.link);
   const title = v.title || 'Untitled';
   const poster = v.poster || (yt ? `https://img.youtube.com/vi/${yt}/maxresdefault.jpg` : '');
-  const picture = poster ? img(poster, '') : `<span class="art">${esc(title)}</span>`;
+  const picture = poster ? img(poster, '') : `<span class="art" aria-hidden="true">${esc(title)}</span>`;
   const play = '<span class="play" aria-hidden="true"></span>';
-  let thumb = `<div class="thumb">${picture}</div>`;
-  if (yt) thumb = `<button type="button" class="thumb" data-youtube="${yt}" aria-label="Play ${esc(title)}">${picture}${play}</button>`;
-  else if (video) thumb = `<button type="button" class="thumb" data-video="${esc(video)}" aria-label="Play ${esc(title)}">${picture}${play}</button>`;
-  else if (link) thumb = `<a class="thumb" href="${esc(link)}"${ext(link)} aria-label="${esc(title)}">${picture}</a>`;
-  const tags = String(v.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
-  return `<article class="card video-card" data-reveal data-tilt>${thumb}<div class="card-body">
-  ${v.kicker ? `<p class="kicker">${esc(v.kicker)}</p>` : ''}<h3>${esc(title)}</h3>
-  ${v.desc ? `<p>${esc(v.desc)}</p>` : ''}
-  ${tags.length ? `<ul class="tags">${tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-</div></article>`;
+  if (yt) return `<button type="button" class="thumb" data-youtube="${yt}" aria-label="Play ${esc(title)}">${picture}${play}</button>`;
+  if (video) return `<button type="button" class="thumb" data-video="${esc(video)}" data-preview="${esc(safeUrl(v.preview) || video)}" aria-label="Play ${esc(title)}">${picture}${play}</button>`;
+  if (link) return `<a class="thumb" href="${esc(link)}"${ext(link)} aria-label="${esc(title)}">${picture}</a>`;
+  return `<div class="thumb">${picture}</div>`;
+};
+const caption = (v) => `<div class="caption">${v.kicker ? `<p class="kicker">${esc(v.kicker)}</p>` : ''}<h3>${esc(v.title || 'Untitled')}</h3>${v.desc ? `<p>${esc(v.desc)}</p>` : ''}${tagList(v)}</div>`;
+
+/* Every uploaded clip on the page, reused inside the crystal and the format viewer. */
+const allClips = (content) => {
+  const seen = new Set();
+  return arr(content.widgets).filter((x) => !x.hidden).flatMap((x) => (x.type === 'videos' ? arr(x.items) : x.type === 'hero' ? arr(x.clips) : []))
+    .filter((c) => c.video && safeUrl(c.video) && !seen.has(c.video) && seen.add(c.video));
+};
+
+/* Which demonstration a service gets in the format viewer, read from its own words. */
+const demoFor = (c) => {
+  const t = `${c.title} ${c.tag}`.toLowerCase();
+  if (/vertical|short|reel|tiktok/.test(t)) return 'captions';
+  if (/cinema|film/.test(t)) return 'cinema';
+  if (/gam|montage|energy/.test(t)) return 'punch';
+  if (/kinetic|motion|text|title/.test(t)) return 'type';
+  if (/inform|document|explain/.test(t)) return 'info';
+  if (/long|youtube|creator/.test(t)) return 'chapters';
+  return 'plain';
+};
+const ratioFor = (c) => {
+  const m = `${c.tag} ${c.title}`.match(/(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)/);
+  const r = m ? Number(m[1]) / Number(m[2]) : 16 / 9;
+  return r > .3 && r < 4 ? r.toFixed(3) : '1.778';
 };
 
 const RENDER = {
   hero(w, site, content) {
-    const clips = arr(w.clips).filter((c) => c.video || c.poster);
-    const first = clips[0];
-    // floating stills around the headline, taken from the work itself
-    const stills = arr(content.widgets).filter((x) => x.type === 'videos' && !x.hidden).flatMap((x) => arr(x.items)).filter((v) => v.poster && safeUrl(v.poster)).slice(0, 4);
+    const clips = arr(w.clips).filter((c) => safeUrl(c.poster) || safeUrl(c.video));
     const facts = arr(arr(content.widgets).find((x) => x.type === 'contact' && !x.hidden)?.facts);
+    const data = JSON.stringify(clips.map((c) => ({ title: c.title || '', video: safeUrl(c.preview) || safeUrl(c.video), poster: safeUrl(c.poster) })));
     return `<section class="hero" id="${w.id}" data-widget="hero" aria-labelledby="${w.id}-title">
-<div class="floaters" aria-hidden="true">${stills.map((v, i) => `<span class="floater floater-${i + 1}" data-depth="${[34, -26, -40, 22][i]}"><img src="${esc(safeUrl(v.poster))}" alt="" width="1280" height="720"></span>`).join('')}</div>
+<canvas class="gem" data-gem data-clips="${esc(data)}" aria-hidden="true"></canvas>
 <div class="shell">
-  <div class="hero-copy">
-    <p class="hello" data-hello>Welcome in</p>
-    <p class="status-row">${w.status ? `<span class="status"><i aria-hidden="true"></i>${esc(w.status)}</span>` : ''}<span class="season-chip holiday-only" data-countdown></span></p>
-    <h1 id="${w.id}-title" class="hero-title" data-letters><span class="cut"><span>${esc(w.line1)}</span></span> <span class="cut accent"><span>${esc(w.line2)}</span></span></h1>
-    <p class="hero-sub">${esc(w.sub)}</p>
-    <div class="actions">${orderButton(site, w.primary, w.primaryLink, 'btn-big')}${button(w.secondary, w.secondaryLink, 'ghost btn-big')}</div>
-    ${facts.length ? `<ul class="assurances">${facts.map((x) => `<li><span>${esc(x.title)}</span> ${esc(x.value)}</li>`).join('')}</ul>` : ''}
+  <p class="hello"><span data-hello>Welcome in.</span> <span class="season-chip holiday-only" data-countdown></span></p>
+  <h1 id="${w.id}-title" data-elastic data-fit=".8"><span class="line">${esc(w.line1)}</span> <span class="line second">${esc(w.line2)}</span></h1>
+  <div class="gem-spot" data-gem-spot></div>
+  <div class="hero-foot">
+    <div><p class="hero-sub">${esc(w.sub)}</p>
+      <div class="actions">${orderButton(site, w.primary, w.primaryLink)}${button(w.secondary, w.secondaryLink, 'ghost')}</div></div>
+    <dl class="facts">${w.status ? `<div class="status"><dt>Right now</dt><dd>${esc(w.status)}</dd></div>` : ''}${facts.map((x) => `<div><dt>${esc(x.title)}</dt><dd>${esc(x.value)}</dd></div>`).join('')}</dl>
+  ${clips.length ? `<button type="button" class="next-clip" data-next-clip hidden><span>In the crystal: <b data-clip-name>${esc(clips[0].title)}</b></span><span class="next-label">Cut to next clip</span></button>` : ''}
   </div>
-  ${first ? `<div class="editor-wrap" data-rise><div class="editor" data-editor aria-label="Preview timeline of ${esc(site.name)} clips" role="group">
-    <div class="monitor">
-      <video data-monitor muted playsinline preload="none" poster="${esc(safeUrl(first.poster))}" aria-label="Clip preview"></video>
-      <p class="monitor-name" data-clip-name>${esc(first.title)}</p>
-    </div>
-    <div class="transport">
-      <button type="button" class="transport-play" data-play aria-pressed="false"><span class="visually-hidden">Play timeline</span></button>
-      <output class="timecode" data-timecode>00:00:00</output>
-      <span class="transport-hint">Drag the timeline to scrub</span>
-    </div>
-    <div class="timeline" data-timeline>
-      <div class="ruler" aria-hidden="true"></div>
-      <div class="track track-video">${clips.map((c, i) => `<button type="button" class="clip" data-clip="${i}" data-src="${esc(safeUrl(c.video))}" data-poster="${esc(safeUrl(c.poster))}" data-name="${esc(c.title)}" style="--i:${i}"><span>${esc(c.title)}</span></button>`).join('')}</div>
-      <div class="track track-audio" data-wave aria-hidden="true"></div>
-      <div class="playhead" data-playhead role="slider" tabindex="0" aria-label="Timeline position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
-    </div>
-  </div></div>` : ''}
 </div></section>`;
   },
   ticker(w) {
-    const run = `<span>${arr(w.words).map((x) => `<i>${esc(x)}</i>`).join('')}</span>`;
+    const run = `<span>${arr(w.words).map((x, i) => `<i class="w${i % 3}">${esc(x)}</i>`).join('')}</span>`;
     return `<div class="ticker" id="${w.id}" data-widget="ticker"${w.season && w.season !== 'always' ? ` data-season="${w.season}"` : ''} aria-hidden="true"><div class="ticker-track" data-ticker>${run}${run}${run}</div></div>`;
   },
-  videos: (w) => section(w, `<div class="grid${arr(w.items).length === 3 ? ' is-feature' : ''}">${arr(w.items).map(videoCard).join('')}</div>`),
-  cards: (w) => section(w, `<div class="grid">${arr(w.items).map((c) => {
-    const url = safeUrl(c.link);
-    const tag = url ? 'a' : 'article';
-    return `<${tag} class="card info-card" data-reveal data-tilt${url ? ` href="${esc(url)}"${ext(url)}` : ''}>
-    ${c.tag ? `<p class="kicker">${esc(c.tag)}</p>` : ''}<h3>${esc(c.title)}</h3>${c.desc ? `<p>${esc(c.desc)}</p>` : ''}
-    ${url ? `<span class="card-go">${esc(c.linkLabel || 'Open')}</span>` : ''}</${tag}>`;
-  }).join('')}</div>`),
+  videos(w) {
+    const items = arr(w.items);
+    // a few full videos get a big stacked cut each; anything longer becomes a reel to drag through
+    if (items.length && items.length <= 4 && items.every((v) => youtubeId(v.youtube))) {
+      return section(w, `<div class="stack">${items.map((v, i) => `<article class="stack-card tone-${i % 3}" data-stack>${thumb(v)}${caption(v)}</article>`).join('')}</div>`, 'section-stack');
+    }
+    return section(w, `<div class="reel" data-reel tabindex="0" role="group" aria-label="${esc(w.title || 'Videos')}, scrolls sideways">${items.map((v) => `<article class="frame">${thumb(v)}${caption(v)}</article>`).join('')}</div>`, 'section-reel');
+  },
+  cards(w, site, content) {
+    const items = arr(w.items);
+    if (items.length && items.every((c) => safeUrl(c.link))) {
+      return section(w, `<ul class="doors">${items.map((c) => { const url = safeUrl(c.link); return `<li data-reveal><a href="${esc(url)}"${ext(url)}><strong>${esc(c.title)}</strong><span class="door-info">${c.tag ? `<span class="kicker">${esc(c.tag)}</span>` : ''}${esc(c.desc)}</span><span class="door-go">${esc(c.linkLabel || 'Open')}</span></a></li>`; }).join('')}</ul>`, 'section-doors');
+    }
+    const clips = allClips(content);
+    const viewer = clips.length ? `<div class="viewer" aria-hidden="true"><div class="viewer-frame" data-viewer>
+      <video muted loop playsinline preload="none"></video><div class="overlay" data-overlay></div></div><p class="viewer-ratio" data-ratio></p></div>` : '';
+    return section(w, `<div class="formats${viewer ? '' : ' no-viewer'}"${viewer ? ' data-formats' : ''}>${viewer}<ul>${items.map((c, i) => {
+      const clip = clips[i % Math.max(1, clips.length)] || {};
+      const url = safeUrl(c.link);
+      return `<li data-format="${demoFor(c)}" data-aspect="${ratioFor(c)}" data-src="${esc(safeUrl(clip.preview) || safeUrl(clip.video))}" data-poster="${esc(safeUrl(clip.poster))}"><h3>${esc(c.title)}</h3>${c.tag ? `<p class="kicker">${esc(c.tag)}</p>` : ''}${c.desc ? `<p>${esc(c.desc)}</p>` : ''}${url ? `<a class="text-link" href="${esc(url)}"${ext(url)}>${esc(c.linkLabel || 'Open')}</a>` : ''}</li>`;
+    }).join('')}</ul></div>`, 'section-formats');
+  },
   about: (w) => section(w, `<div class="about">
-    <div class="prose" data-reveal>${paras(w.text)}
-      <ul class="chips">${arr(w.chips).map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>
-    ${arr(w.steps).length ? `<ol class="steps" data-reveal="steps">${arr(w.steps).map((s, i) => `<li style="--i:${i}">${esc(s)}</li>`).join('')}</ol>` : ''}
-  </div>`),
-  howto: (w) => section(w, `<ol class="howto" data-line>${arr(w.items).map((x, i) => `<li class="card howto-card" data-reveal data-tilt style="--i:${i}"><b aria-hidden="true">${i + 1}</b><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></li>`).join('')}</ol>`, 'section-howto'),
+    <div class="story" data-read>${paras(w.text)}</div>
+    ${arr(w.steps).length ? `<ol class="process" data-process>${arr(w.steps).map((s) => `<li><span>${esc(s)}</span></li>`).join('')}</ol>` : ''}
+    ${arr(w.chips).length ? `<ul class="chips">${arr(w.chips).map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
+  </div>`, 'section-about'),
+  howto: (w) => section(w, `<ol class="tracks" data-tracks style="--n:${Math.max(1, arr(w.items).length)}">${arr(w.items).map((x, i) => `<li class="track-clip tone-${i % 3}" style="--i:${i}"><b aria-hidden="true">${i + 1}</b><div><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div></li>`).join('')}</ol>`, 'section-howto'),
   contact(w, site) {
     const mail = esc(site.email);
     const url = fiverrUrl(site);
     const showMail = !url || site.showEmail !== 'no';
-    return section(w, `<div class="contact-card" data-reveal>
-    <div>${paras(w.text)}
-      <div class="actions">${url ? orderButton(site, '', '', 'btn-big') : (showMail ? `<a class="btn btn-primary btn-big" href="mailto:${mail}?subject=Video%20project"><span>Email me your idea</span></a>` : '')}
-      ${showMail ? `<button type="button" class="btn btn-ghost btn-big" data-copy="${mail}"><span data-copy-label aria-live="polite">Copy email</span></button>` : ''}</div>
+    return section(w, `<div class="contact">
+    <div class="contact-text">${paras(w.text)}
+      <div class="actions">${url ? orderButton(site, '', '', 'btn-light') : `<a class="btn btn-light" href="mailto:${mail}?subject=Video%20project"><span>Email me your idea</span></a>`}
+      ${showMail ? `<button type="button" class="btn btn-ghost" data-copy="${mail}"><span data-copy-label aria-live="polite">Copy email</span></button>` : ''}</div>
       ${showMail ? `<p class="mail-line"><a href="mailto:${mail}">${mail}</a></p>` : ''}</div>
-    <dl>${arr(w.facts).map((x) => `<div><dt>${esc(x.title)}</dt><dd>${esc(x.value)}</dd></div>`).join('')}</dl>
-  </div>`);
+    <dl class="facts">${arr(w.facts).map((x) => `<div><dt>${esc(x.title)}</dt><dd>${esc(x.value)}</dd></div>`).join('')}</dl>
+  </div>`, 'section-contact');
   },
   compare: (w) => section(w, w.before && w.after ? `<div class="compare" data-compare data-reveal style="--cut:50%">
     ${img(w.after, w.afterLabel || 'After')}<div class="compare-before">${img(w.before, w.beforeLabel || 'Before')}</div>
     <span class="compare-label left" aria-hidden="true">${esc(w.beforeLabel)}</span><span class="compare-label right" aria-hidden="true">${esc(w.afterLabel)}</span>
     <input type="range" min="0" max="100" value="50" aria-label="Move the divider between before and after"></div>` : ''),
   stats: (w) => section(w, `<dl class="stats">${arr(w.items).map((s) => `<div data-reveal><dt>${esc(s.title)}</dt><dd data-count>${esc(s.value)}</dd></div>`).join('')}</dl>`),
-  quotes: (w) => section(w, `<div class="grid">${arr(w.items).map((q) => `<figure class="card quote" data-reveal data-tilt><blockquote>${paras(q.text)}</blockquote><figcaption>${esc(q.title)}</figcaption></figure>`).join('')}</div>`),
+  quotes: (w) => section(w, `<div class="grid">${arr(w.items).map((q) => `<figure class="card quote" data-reveal><blockquote>${paras(q.text)}</blockquote><figcaption>${esc(q.title)}</figcaption></figure>`).join('')}</div>`),
   faq: (w) => section(w, `<div class="faq">${arr(w.items).map((q) => `<details data-reveal><summary>${esc(q.title)}</summary><div class="answer">${paras(q.text)}</div></details>`).join('')}</div>`),
-  gallery: (w) => section(w, `<div class="grid">${arr(w.items).filter((g) => g.image).map((g) => `<figure class="card shot" data-reveal data-tilt><button type="button" class="thumb" data-image="${esc(safeUrl(g.image))}" aria-label="Enlarge ${esc(g.title || 'image')}">${img(g.image, g.title)}</button>${g.title ? `<figcaption>${esc(g.title)}</figcaption>` : ''}</figure>`).join('')}</div>`),
+  gallery: (w) => section(w, `<div class="grid">${arr(w.items).filter((g) => g.image).map((g) => `<figure class="card shot" data-reveal><button type="button" class="thumb" data-image="${esc(safeUrl(g.image))}" aria-label="Enlarge ${esc(g.title || 'image')}">${img(g.image, g.title)}</button>${g.title ? `<figcaption>${esc(g.title)}</figcaption>` : ''}</figure>`).join('')}</div>`),
   text: (w) => section(w, `<div class="prose" data-reveal>${paras(w.text)}<div class="actions">${button(w.button, w.buttonLink)}</div></div>`),
   banner: (w) => `<aside class="section banner-wrap" id="${w.id}" data-widget="banner"${w.season && w.season !== 'always' ? ` data-season="${w.season}"` : ''}><div class="shell"><div class="banner" data-reveal>
     <div><h2>${esc(w.title)}</h2>${paras(w.text)}</div>${button(w.button, w.buttonLink)}</div></div></aside>`,
@@ -245,7 +263,8 @@ export const visibleWidgets = (content) => arr(content.widgets).filter((w) => !w
 export function renderPage(content, template, version = 'dev') {
   const site = content.site || {};
   const widgets = visibleWidgets(content);
-  const nav = widgets.filter((w) => w.nav).map((w) => `<a href="#${w.id}"${w.season && w.season !== 'always' ? ` data-season="${w.season}"` : ''}>${esc(w.nav)}</a>`).join('');
+  // the page timeline: one clip per section, in order
+  const nav = widgets.filter((w) => w.type === 'hero' || w.nav || w.title).map((w, i) => `<a href="#${w.id}" class="tone-${i % 3}" title="${esc(w.nav || w.title || 'Intro')}"${w.season && w.season !== 'always' ? ` data-season="${w.season}"` : ''}><span>${esc(w.nav || (w.type === 'hero' ? 'Intro' : w.title))}</span></a>`).join('');
   const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: site.url, email: site.email, sameAs: arr(site.sameAs) }).replace(/</g, '\\u003c');
   const slots = {
     title: esc(site.title), description: esc(site.description), url: esc(site.url), name: esc(site.name),
