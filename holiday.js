@@ -1,844 +1,237 @@
-/* Holiday layer: garland lights, settled snow on panels, falling snow.
-   Runs only while <html> has the "holiday" class (December 1 to January 15). */
+/* Holiday layer: swinging light strings, snow drifts on panels, falling snow.
+   Runs only while <html> has the "holiday" class (December 1 to January 15).
+   All three move with the mouse, the scroll and the radio (window.Music). */
 (() => {
   'use strict';
-  if (!document.documentElement.classList.contains('holiday')) return;
+  const root = document.documentElement;
+  if (!root.classList.contains('holiday')) return;
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const onMediaChange = (mql, handler) => mql.addEventListener('change', handler);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const music = () => (window.Music && window.Music.on ? window.Music : null);
+  const el = (tag, attrs = {}, parent) => {
+    const n = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+    parent?.appendChild(n);
+    return n;
+  };
 
-  /* ======================================================================
-     1. Christmas lights — SVG bulbs on a sagging wire
-     ====================================================================== */
+  const mouse = { x: -999, y: -999, vx: 0, vy: 0, t: 0 };
+  addEventListener('pointermove', (e) => {
+    const dt = Math.max(8, e.timeStamp - mouse.t);
+    if (mouse.t && dt < 100) { mouse.vx = (e.clientX - mouse.x) / dt * 1000; mouse.vy = (e.clientY - mouse.y) / dt * 1000; }
+    mouse.x = e.clientX; mouse.y = e.clientY; mouse.t = e.timeStamp;
+  }, { passive: true });
 
-  const BULB_COLORS = [
-    { name: 'rose',   hex: '#FF6F8B' },
-    { name: 'amber',  hex: '#FFC46B' },
-    { name: 'mint',   hex: '#6EE7C7' },
-    { name: 'violet', hex: '#A98CFF' }
-  ];
+  /* ---------- lights: swags pinned at both ends, each bulb a little pendulum ---------- */
+  const COLORS = ['#FF5C8A', '#FFCB5C', '#5CF0C4', '#7FB8FF', '#C58CFF'];
+  const strings = $all('[data-lights]').map((host) => ({ host, bulbs: [], width: 0, seen: true }));
+  function $all(s) { return [...document.querySelectorAll(s)]; }
 
-  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const build = (string) => {
+    const { host } = string;
+    const width = Math.round(host.clientWidth);
+    const height = Math.round(host.clientHeight) || 40;
+    if (width < 40 || width === string.width) return;
+    string.width = width;
+    const swags = Math.max(1, Math.round(width / 210));
+    const span = width / swags;
+    const sag = Math.min(18, height * .4, span * .12);
+    const svg = el('svg', { viewBox: `0 0 ${width} ${height}`, width, height, 'aria-hidden': 'true', focusable: 'false' });
+    let d = 'M0 4';
+    for (let i = 0; i < swags; i += 1) d += ` Q${(i + .5) * span} ${4 + sag * 2} ${(i + 1) * span} 4`;
+    el('path', { d, class: 'wire' }, svg);
+    for (let i = 0; i <= swags; i += 1) el('circle', { cx: clamp(i * span, 3, width - 3), cy: 4, r: 3, class: 'pin' }, svg);
 
-  let lightUid = 0;
-  const lightsSize = new WeakMap();
-
-  const buildLights = (host) => {
-    const rawWidth = Math.round(host.clientWidth);
-    if (!host.isConnected || rawWidth < 1) return;
-
-    const width = Math.max(120, rawWidth);
-    const height = Math.max(18, Math.round(host.clientHeight));
-
-    // skip the rebuild (and the bulb animation restart) when nothing resized
-    const size = `${width}x${height}`;
-    if (lightsSize.get(host) === size) return;
-    lightsSize.set(host, size);
-    lightUid += 1;
-    const uid = lightUid;
-
-    const period = 168;                       // distance between wire anchors
-    const sag = Math.min(9, height * 0.34);   // how far the wire drops
-    const baseY = 4;
-    const bulbStep = 42;
-
-    const wireY = (x) => {
-      const t = ((x % period) + period) % period / period;
-      return baseY + sag * Math.pow(Math.sin(Math.PI * t), 1.35);
-    };
-
-    // build the wire path
-    let d = '';
-    for (let x = 0; x <= width; x += 4) {
-      d += (x === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + wireY(x).toFixed(2);
+    string.bulbs = [];
+    const perSwag = Math.max(3, Math.round(span / 36));
+    let n = 0;
+    for (let i = 0; i < swags; i += 1) {
+      for (let k = 0; k < perSwag; k += 1) {
+        const t = (k + .5) / perSwag;
+        const x = (i + t) * span;
+        const y = 4 + 4 * sag * t * (1 - t);       // the same curve as the wire
+        const colour = COLORS[n % COLORS.length];
+        const at = el('g', { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` }, svg);
+        const swing = el('g', {}, at);
+        const glow = el('circle', { cx: 0, cy: 11, r: 17, fill: colour, class: 'glow' }, swing);
+        el('rect', { x: -3, y: -1, width: 6, height: 6, rx: 1.5, class: 'socket' }, swing);
+        el('path', { d: 'M-3 5C-7 9-5.500 16 0 19C5.500 16 7 9 3 5Z', fill: colour, class: 'glass' }, swing);
+        el('ellipse', { cx: -1.8, cy: 9.500, rx: 1.3, ry: 2.6, fill: '#fff', opacity: .7 }, swing);
+        string.bulbs.push({ x, y, n, swing, glow, angle: 0, speed: 0, lit: .6 });
+        n += 1;
+      }
     }
-
-    const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-    svg.setAttribute('width', String(width));
-    svg.setAttribute('height', String(height));
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-
-    // gradients: one soft radial per colour
-    const defs = document.createElementNS(SVG_NS, 'defs');
-    BULB_COLORS.forEach((c) => {
-      const g = document.createElementNS(SVG_NS, 'radialGradient');
-      g.setAttribute('id', `lg-${c.name}-${uid}`);
-      g.innerHTML =
-        `<stop offset="0%" stop-color="${c.hex}" stop-opacity=".95"/>` +
-        `<stop offset="42%" stop-color="${c.hex}" stop-opacity=".42"/>` +
-        `<stop offset="100%" stop-color="${c.hex}" stop-opacity="0"/>`;
-      defs.appendChild(g);
-    });
-    svg.appendChild(defs);
-
-    const wire = document.createElementNS(SVG_NS, 'path');
-    wire.setAttribute('d', d);
-    wire.setAttribute('class', 'wire');
-    svg.appendChild(wire);
-
-    // bulbs sit at the bottom of each sag
-    let index = 0;
-    for (let x = bulbStep / 2; x < width - 6; x += bulbStep) {
-      const y = wireY(x);
-      const slope = (wireY(x + 3) - wireY(x - 3)) / 6;
-      const angle = Math.atan(slope) * (180 / Math.PI);
-      const colour = BULB_COLORS[index % BULB_COLORS.length];
-      const delay = ((index * 0.47) % 3.6).toFixed(2);
-
-      const g = document.createElementNS(SVG_NS, 'g');
-      g.setAttribute('class', 'bulb');
-      g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle.toFixed(1)})`);
-
-      const glow = document.createElementNS(SVG_NS, 'circle');
-      glow.setAttribute('class', 'glow');
-      glow.setAttribute('cx', '0');
-      glow.setAttribute('cy', '8');
-      glow.setAttribute('r', '12');
-      glow.setAttribute('fill', `url(#lg-${colour.name}-${uid})`);
-      glow.style.setProperty('--d', `${delay}s`);
-
-      const socket = document.createElementNS(SVG_NS, 'rect');
-      socket.setAttribute('class', 'socket');
-      socket.setAttribute('x', '-2.1');
-      socket.setAttribute('y', '-1.2');
-      socket.setAttribute('width', '4.2');
-      socket.setAttribute('height', '4.4');
-      socket.setAttribute('rx', '1.4');
-
-      const glass = document.createElementNS(SVG_NS, 'rect');
-      glass.setAttribute('class', 'glass');
-      glass.setAttribute('x', '-2.9');
-      glass.setAttribute('y', '2.8');
-      glass.setAttribute('width', '5.8');
-      glass.setAttribute('height', '8.6');
-      glass.setAttribute('rx', '2.9');
-      glass.setAttribute('fill', colour.hex);
-      glass.style.setProperty('--d', `${delay}s`);
-
-      const shine = document.createElementNS(SVG_NS, 'ellipse');
-      shine.setAttribute('cx', '-1');
-      shine.setAttribute('cy', '5.4');
-      shine.setAttribute('rx', '1.1');
-      shine.setAttribute('ry', '1.6');
-      shine.setAttribute('fill', 'rgba(255,255,255,.55)');
-
-      g.append(glow, socket, glass, shine);
-      svg.appendChild(g);
-      index += 1;
-    }
-
     host.replaceChildren(svg);
   };
 
-  const lightHosts = [...document.querySelectorAll('[data-lights]')];
-  if (lightHosts.length) {
-    const renderAll = () => lightHosts.forEach(buildLights);
-    renderAll();
-
-    let resizeTimer;
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(renderAll, 200);
-    });
-
-    // the header lights change width when the scrollbar appears
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(renderAll).catch(() => {});
-    }
-  }
-
-  /* ======================================================================
-     2a. Settled snow — a bank that breaks the panel's straight top edge
-     ====================================================================== */
-
-  const capHosts = [...document.querySelectorAll('.card, .monitor, .contact-card')];
-  const caps = [];
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  const smooth = (t) => t * t * (3 - 2 * t);
-
-  let capsSignature = '';
-
-  const buildCaps = () => {
-    const hosts = capHosts.filter((host) => host.isConnected);
-    // nothing to regenerate when every panel kept its width
-    const signature = hosts.map((host) => Math.round(host.clientWidth)).join(',');
-    if (signature === capsSignature) return;
-    capsSignature = signature;
-    caps.length = 0;
-
-    hosts.forEach((host, index) => {
-      [...host.children].forEach((child) => {
-        if (child.classList.contains('snowcap')) child.remove();
-      });
-
-      const w = Math.round(host.clientWidth);
-      if (w < 60) return;
-
-      const EDGE = 26;          // where the panel's top edge sits inside the svg
-      const H = 60;
-      const unit = Math.min(1.35, Math.max(0.62, w / 520));
-
-      // where the snow gathers — two or three drifts, bare edge between them
-      const drifts = [];
-      const driftCount = Math.round(rnd(2, 3.4));
-      for (let i = 0; i < driftCount; i += 1) {
-        drifts.push({
-          c: rnd(0.06, 0.94) * w,
-          s: rnd(0.10, 0.22) * w,
-          a: rnd(0.55, 1)
-        });
-      }
-      const presence = (x) => {
-        let p = 0;
-        for (const d of drifts) {
-          const t = (x - d.c) / d.s;
-          p += d.a * Math.exp(-t * t);
-        }
-        return smooth(Math.min(1, Math.max(0, (p - 0.22) / 0.32)));
-      };
-
-      // panels with a thumbnail carry a full bank; dark panels get a thin
-      // frost crust instead
-      const fullBank = Boolean(host.querySelector('.thumb'));
-
-      // the bank is a union of soft blobs, not a drawn outline — that is what
-      // keeps it from reading as torn paper. It starts inside the corner radius
-      // so it never pokes out past the rounded edge.
-      const blobs = [];
-      let bx = rnd(9, 15);
-      while (bx < w - 9) {
-        const p = presence(bx);
-        const edgeFade = smooth(Math.min(1, Math.min(bx - 6, w - 6 - bx) / 16));
-
-        if (fullBank) {
-          const r = Math.min(5.6,
-            (2.2 + Math.random() * 3.2) * unit * (0.55 + p * 1.0)
-            * (0.35 + edgeFade * 0.65));
-          if (r > 1.2) {
-            blobs.push({ x: bx, y: EDGE - r * rnd(0.14, 0.6), r });
-            bx += Math.max(1.8, r * rnd(0.5, 0.95));
-          } else {
-            bx += Math.max(1.8, r * 0.8);
-          }
-        } else {
-          // the crust never shrinks below overlap size, so a drift reads as
-          // one continuous ridge instead of a row of beads
-          const r = (1.5 + 1.4 * p) * Math.sqrt(unit) * rnd(0.88, 1.12)
-            * (0.66 + edgeFade * 0.34);
-          if (p > 0.03) {
-            blobs.push({
-              x: bx,
-              y: EDGE - r * rnd(0.18, 0.55) * (0.6 + 0.4 * p),
-              r
-            });
-            bx += Math.max(0.8, r * rnd(0.42, 0.78));
-          } else {
-            bx += 1.4;
-          }
-        }
-      }
-
-      let riseMax = 3;
-      let spillMax = 3;
-      for (const b of blobs) {
-        riseMax = Math.max(riseMax, EDGE - (b.y - b.r));
-        spillMax = Math.max(spillMax, (b.y + b.r) - EDGE);
-      }
-
-      // bottom of the bank at x — used for frost grains and landings
-      const contour = (x) => {
-        let y = EDGE;
-        for (const b of blobs) {
-          const dx = x - b.x;
-          if (Math.abs(dx) >= b.r) continue;
-          y = Math.max(y, b.y + Math.sqrt(b.r * b.r - dx * dx));
-        }
-        return y;
-      };
-
-      // top of the bank at x — where the powder sits
-      const crest = (x) => {
-        let y = EDGE;
-        for (const b of blobs) {
-          const dx = x - b.x;
-          if (Math.abs(dx) >= b.r) continue;
-          y = Math.min(y, b.y - Math.sqrt(b.r * b.r - dx * dx));
-        }
-        return y;
-      };
-
-      const fmt = (v) => v.toFixed(1);
-
-      const svg = document.createElementNS(SVG_NS, 'svg');
-      svg.setAttribute('class', 'snowcap');
-      svg.setAttribute('viewBox', `0 0 ${w} ${H}`);
-      svg.setAttribute('width', String(w));
-      svg.setAttribute('height', String(H));
-      svg.setAttribute('aria-hidden', 'true');
-      svg.setAttribute('focusable', 'false');
-
-      const defs = document.createElementNS(SVG_NS, 'defs');
-
-      const gradId = `scap-${index}`;
-      const grad = document.createElementNS(SVG_NS, 'linearGradient');
-      grad.setAttribute('id', gradId);
-      grad.setAttribute('gradientUnits', 'userSpaceOnUse');
-      grad.setAttribute('x1', '0');
-      grad.setAttribute('y1', fmt(EDGE - riseMax));
-      grad.setAttribute('x2', '0');
-      grad.setAttribute('y2', fmt(EDGE + spillMax));
-      [
-        ['0', '#FAF8FF', '.97'],
-        ['0.16', '#F2EDFF', '.97'],
-        ['0.42', '#E1D7F7', '.95'],
-        ['0.62', '#CCBDEC', '.93'],
-        ['0.80', '#B3A2DA', '.90'],
-        ['1', '#9B87C2', '.86']
-      ].forEach(([offset, colour, opacity]) => {
-        const stop = document.createElementNS(SVG_NS, 'stop');
-        stop.setAttribute('offset', offset);
-        stop.setAttribute('stop-color', colour);
-        stop.setAttribute('stop-opacity', opacity);
-        grad.appendChild(stop);
-      });
-      defs.appendChild(grad);
-
-      const sheenId = `sheen-${index}`;
-      const sheenGrad = document.createElementNS(SVG_NS, 'linearGradient');
-      sheenGrad.setAttribute('id', sheenId);
-      sheenGrad.setAttribute('x1', '0');
-      sheenGrad.setAttribute('y1', '0');
-      sheenGrad.setAttribute('x2', '1');
-      sheenGrad.setAttribute('y2', '0');
-      [
-        ['0', '0'], ['0.40', '0'], ['0.465', '.30'], ['0.50', '.38'],
-        ['0.535', '.30'], ['0.60', '0'], ['1', '0']
-      ].forEach(([offset, opacity]) => {
-        const stop = document.createElementNS(SVG_NS, 'stop');
-        stop.setAttribute('offset', offset);
-        stop.setAttribute('stop-color', '#FFFFFF');
-        stop.setAttribute('stop-opacity', opacity);
-        sheenGrad.appendChild(stop);
-      });
-      defs.appendChild(sheenGrad);
-
-      const clip = document.createElementNS(SVG_NS, 'clipPath');
-      clip.setAttribute('id', `clip-${index}`);
-      blobs.forEach((b) => {
-        const c = document.createElementNS(SVG_NS, 'circle');
-        c.setAttribute('cx', fmt(b.x));
-        c.setAttribute('cy', fmt(b.y));
-        c.setAttribute('r', fmt(b.r));
-        clip.appendChild(c);
-      });
-      defs.appendChild(clip);
-
-      const body = document.createElementNS(SVG_NS, 'g');
-      body.setAttribute('class', 'cap-body');
-      body.setAttribute('fill', `url(#${gradId})`);
-      blobs.forEach((b) => {
-        const c = document.createElementNS(SVG_NS, 'circle');
-        c.setAttribute('cx', fmt(b.x));
-        c.setAttribute('cy', fmt(b.y));
-        c.setAttribute('r', fmt(b.r));
-        body.appendChild(c);
-      });
-
-      // powder — a soft veil above the crest so the edge is not a drawn line
-      const fluff = document.createElementNS(SVG_NS, 'g');
-      fluff.setAttribute('class', 'cap-fluff');
-      const fluffCount = Math.max(14, Math.round(w / 20));
-      for (let i = 0; i < fluffCount; i += 1) {
-        const fx = rnd(0, w);
-        if (presence(fx) < 0.25) continue;
-        const dot = document.createElementNS(SVG_NS, 'circle');
-        dot.setAttribute('cx', fx.toFixed(1));
-        dot.setAttribute('cy', (crest(fx) - rnd(0, 2.2)).toFixed(1));
-        dot.setAttribute('r', rnd(0.7, 2.4).toFixed(2));
-        dot.setAttribute('opacity', rnd(0.10, 0.34).toFixed(2));
-        fluff.appendChild(dot);
-      }
-
-      const sheen = document.createElementNS(SVG_NS, 'rect');
-      sheen.setAttribute('class', 'cap-sheen');
-      sheen.setAttribute('x', '0');
-      sheen.setAttribute('y', '0');
-      sheen.setAttribute('width', String(w));
-      sheen.setAttribute('height', String(H));
-      sheen.setAttribute('fill', `url(#${sheenId})`);
-      sheen.setAttribute('clip-path', `url(#clip-${index})`);
-      sheen.style.setProperty('--sheen-delay', `${rnd(0, 20).toFixed(1)}s`);
-
-      // frost: loose grains along the spill line
-      const dust = document.createElementNS(SVG_NS, 'g');
-      dust.setAttribute('class', 'cap-dust');
-      const flecks = Math.round(w / 12);
-      for (let i = 0; i < flecks; i += 1) {
-        const x = rnd(0, w);
-        if (presence(x) < 0.3) continue;
-        const dot = document.createElementNS(SVG_NS, 'circle');
-        dot.setAttribute('cx', x.toFixed(1));
-        dot.setAttribute('cy', (contour(x) + rnd(-1.2, 1.8)).toFixed(1));
-        dot.setAttribute('r', rnd(0.4, 1.4).toFixed(2));
-        dot.setAttribute('fill', '#FFFFFF');
-
-        if (i % 2 === 0) {
-          dot.setAttribute('class', 'twinkle');
-          dot.style.setProperty('--tw-dur', `${rnd(2.4, 6.4).toFixed(2)}s`);
-          dot.style.setProperty('--tw-delay', `${rnd(0, 6).toFixed(2)}s`);
-          dot.setAttribute('opacity', rnd(0.30, 0.78).toFixed(2));
-        } else {
-          dot.setAttribute('opacity', rnd(0.12, 0.40).toFixed(2));
-        }
-
-        dust.appendChild(dot);
-      }
-
-      const land = document.createElementNS(SVG_NS, 'g');
-      land.setAttribute('class', 'cap-land');
-
-      // a few points where the bank hangs before it lets go
-      const drips = document.createElementNS(SVG_NS, 'g');
-      drips.setAttribute('class', 'cap-drips');
-      const dripCount = Math.round(rnd(0, 2));
-      for (let i = 0; i < dripCount; i += 1) {
-        const dx = rnd(w * 0.12, w * 0.88);
-        if (presence(dx) < 0.4) continue;
-        const dy = contour(dx) - 0.6;
-        const dw = rnd(0.9, 2.2);
-        const dl = rnd(3, 9);
-        const drip = document.createElementNS(SVG_NS, 'path');
-        drip.setAttribute('d',
-          `M${(dx - dw).toFixed(1)} ${dy.toFixed(1)} ` +
-          `L${(dx - dw * 0.22).toFixed(1)} ${(dy + dl * 0.62).toFixed(1)} ` +
-          `L${dx.toFixed(1)} ${(dy + dl).toFixed(1)} ` +
-          `L${(dx + dw * 0.22).toFixed(1)} ${(dy + dl * 0.62).toFixed(1)} ` +
-          `L${(dx + dw).toFixed(1)} ${dy.toFixed(1)} Z`);
-        drip.setAttribute('fill', `url(#${gradId})`);
-        drip.setAttribute('opacity', rnd(0.62, 0.9).toFixed(2));
-        drips.appendChild(drip);
-      }
-
-      svg.append(defs, body, fluff, drips, sheen, dust, land);
-      host.appendChild(svg);
-
-      caps.push({ host, w, contour, land, top: 0, left: 0, right: 0 });
-    });
-
-    measureCaps();
-  };
-
-  let capRectsDirty = true;
-
-  const measureCaps = () => {
-    caps.forEach((cap) => {
-      if (!cap.host.isConnected) {
-        cap.top = -Infinity;
-        cap.left = 0;
-        cap.right = 0;
-        return;
-      }
-      const r = cap.host.getBoundingClientRect();
-      cap.top = r.top;
-      cap.left = r.left;
-      cap.right = r.right;
-    });
-    capRectsDirty = false;
-  };
-
-  let lastLand = 0;
-
-  const landAt = (cap, x) => {
-    if (!cap.land || cap.land.childElementCount > 5) return;
-
-    const now = performance.now();
-    if (now - lastLand < 240) return;
-    if (Math.random() < 0.5) return;
-    lastLand = now;
-
-    const local = Math.max(2, Math.min(cap.w - 2, x - cap.left));
-    const y = cap.contour(local);
-
-    const puff = document.createElementNS(SVG_NS, 'g');
-    puff.setAttribute('class', 'land-puff');
-
-    const halo = document.createElementNS(SVG_NS, 'circle');
-    halo.setAttribute('class', 'land-halo');
-    halo.setAttribute('cx', local.toFixed(1));
-    halo.setAttribute('cy', y.toFixed(1));
-    halo.setAttribute('r', rnd(3.5, 5.5).toFixed(1));
-
-    const core = document.createElementNS(SVG_NS, 'circle');
-    core.setAttribute('class', 'land-core');
-    core.setAttribute('cx', local.toFixed(1));
-    core.setAttribute('cy', y.toFixed(1));
-    core.setAttribute('r', rnd(1.2, 2).toFixed(1));
-
-    puff.append(halo, core);
-
-    const bits = Math.round(rnd(2, 4));
-    for (let i = 0; i < bits; i += 1) {
-      const bit = document.createElementNS(SVG_NS, 'circle');
-      bit.setAttribute('class', 'land-bit');
-      bit.setAttribute('cx', local.toFixed(1));
-      bit.setAttribute('cy', y.toFixed(1));
-      bit.setAttribute('r', rnd(0.6, 1.3).toFixed(2));
-      const angle = rnd(-Math.PI, Math.PI);
-      const dist = rnd(2.5, 7.5);
-      bit.style.setProperty('--bx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
-      bit.style.setProperty('--by', `${(Math.sin(angle) * dist * 0.7 + 1.6).toFixed(1)}px`);
-      bit.style.animationDelay = `${(i * 22).toFixed(0)}ms`;
-      puff.appendChild(bit);
-    }
-
-    cap.land.appendChild(puff);
-    setTimeout(() => puff.remove(), 1400);
-
-    // now and then the new grain slips a little before it holds
-    if (Math.random() < 0.3) {
-      const slide = document.createElementNS(SVG_NS, 'circle');
-      slide.setAttribute('class', 'land-slide');
-      slide.setAttribute('cx', local.toFixed(1));
-      slide.setAttribute('cy', y.toFixed(1));
-      slide.setAttribute('r', rnd(0.7, 1.4).toFixed(2));
-      slide.style.setProperty('--sl', `${rnd(3, 10).toFixed(1)}px`);
-      slide.style.setProperty('--dx', `${rnd(-1.6, 1.6).toFixed(1)}px`);
-      cap.land.appendChild(slide);
-      setTimeout(() => slide.remove(), 2800);
-    }
-  };
-
-  buildCaps();
-
-  let capsTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(capsTimer);
-    capsTimer = setTimeout(buildCaps, 200);
+  let beats = 0;
+  addEventListener('music:beat', () => {
+    beats += 1;
+    strings.forEach((s) => s.bulbs.forEach((b) => { b.speed += (b.n % 2 ? 1 : -1) * 34; }));
   });
 
-  if (document.readyState === 'complete') buildCaps();
-  else window.addEventListener('load', () => buildCaps(), { once: true });
-
-  /* ======================================================================
-     2b. Falling snow — four planes, gusting wind, glints, landing impacts
-     ====================================================================== */
-
-  const snowHost = document.getElementById('snow');
-
-  const initSnow = (snowHost) => {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d', { alpha: true });
-    if (!ctx) return;
-    snowHost.appendChild(canvas);
-
-    const sprite = (size, paint) => {
-      const c = document.createElement('canvas');
-      c.width = size;
-      c.height = size;
-      paint(c.getContext('2d'), size);
-      return c;
-    };
-
-    const radial = (size, stops) => sprite(size, (c, s) => {
-      const g = c.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-      stops.forEach(([offset, colour]) => g.addColorStop(offset, colour));
-      c.fillStyle = g;
-      c.fillRect(0, 0, s, s);
-    });
-
-    const SOFT = radial(64, [
-      [0, 'rgba(255,255,255,0.95)'],
-      [0.22, 'rgba(248,244,255,0.60)'],
-      [0.52, 'rgba(231,221,255,0.19)'],
-      [0.8, 'rgba(214,200,255,0.04)'],
-      [1, 'rgba(214,200,255,0)']
-    ]);
-
-    const CRISP = radial(64, [
-      [0, 'rgba(255,255,255,1)'],
-      [0.32, 'rgba(253,251,255,0.96)'],
-      [0.54, 'rgba(241,234,255,0.60)'],
-      [0.78, 'rgba(224,211,255,0.16)'],
-      [1, 'rgba(224,211,255,0)']
-    ]);
-
-    const BOKEH = radial(96, [
-      [0, 'rgba(255,253,255,0.05)'],
-      [0.44, 'rgba(255,252,255,0.10)'],
-      [0.66, 'rgba(252,248,255,0.32)'],
-      [0.81, 'rgba(255,252,255,0.66)'],
-      [0.9, 'rgba(238,228,255,0.30)'],
-      [1, 'rgba(238,228,255,0)']
-    ]);
-
-    const GLINT = sprite(96, (c, s) => {
-      const cx = s / 2;
-      const cy = s / 2;
-
-      const g = c.createRadialGradient(cx, cy, 0, cx, cy, s / 2);
-      g.addColorStop(0, 'rgba(255,255,255,0.80)');
-      g.addColorStop(0.16, 'rgba(242,234,255,0.30)');
-      g.addColorStop(0.46, 'rgba(228,216,255,0.06)');
-      g.addColorStop(1, 'rgba(228,216,255,0)');
-      c.fillStyle = g;
-      c.fillRect(0, 0, s, s);
-
-      c.globalCompositeOperation = 'lighter';
-      const spike = (len, wid, alpha) => {
-        c.fillStyle = `rgba(255,255,255,${alpha})`;
-        c.beginPath();
-        c.moveTo(cx - len, cy);
-        c.quadraticCurveTo(cx, cy - wid, cx + len, cy);
-        c.quadraticCurveTo(cx, cy + wid, cx - len, cy);
-        c.fill();
-      };
-      spike(cx * 0.90, 1.6, 0.92);
-      c.save(); c.translate(cx, cy); c.rotate(Math.PI / 2); c.translate(-cx, -cy);
-      spike(cx * 0.74, 1.6, 0.92);
-      c.restore();
-      [Math.PI / 4, -Math.PI / 4].forEach((a) => {
-        c.save(); c.translate(cx, cy); c.rotate(a); c.translate(-cx, -cy);
-        spike(cx * 0.40, 1.1, 0.45);
-        c.restore();
+  const moveLights = (dt, t, scrollSpeed) => {
+    const m = music();
+    strings.forEach((s) => {
+      if (!s.seen) return;
+      const r = s.host.getBoundingClientRect();
+      s.bulbs.forEach((b) => {
+        const dx = mouse.x - (r.left + b.x), dy = mouse.y - (r.top + b.y + 10);
+        if (performance.now() - mouse.t < 80 && dx * dx + dy * dy < 900) b.speed += clamp(-mouse.vx * .5, -260, 260) * dt * 14;
+        b.speed += clamp(scrollSpeed * .02, -40, 40) * dt * 8 * (b.n % 3 - 1) + Math.sin(t * .9 + b.n * .7) * 6 * dt;
+        b.speed += (-b.angle * 38 - b.speed * 2.2) * dt;    // spring and damping
+        b.angle = clamp(b.angle + b.speed * dt, -55, 55);
+        const target = m
+          ? clamp(.28 + m.bands[(b.n + beats) % m.bands.length] * .9, .2, 1)   // equaliser
+          : .55 + .45 * Math.max(0, Math.sin(t * 2.1 - b.n * .65));            // slow chase
+        b.lit += (target - b.lit) * Math.min(1, dt * 14);
+        b.swing.setAttribute('transform', `rotate(${b.angle.toFixed(1)})`);
+        b.glow.style.opacity = (b.lit * .42).toFixed(2);
+        b.glow.setAttribute('r', (12 + b.lit * 9).toFixed(1));
       });
-      c.globalCompositeOperation = 'source-over';
-    });
-
-    const LAYERS = [
-      { share: 0.32, r: [0.35, 0.80], vy: [5, 14],   a: [0.12, 0.26], sw: [3, 7],   sf: [0.35, 0.90], wind: 0.35, draw: 6.0, tex: SOFT },
-      { share: 0.30, r: [0.65, 1.25], vy: [16, 40],  a: [0.30, 0.52], sw: [6, 13],  sf: [0.40, 1.10], wind: 0.65, draw: 5.4, tex: SOFT },
-      { share: 0.25, r: [1.00, 1.80], vy: [40, 82],  a: [0.46, 0.72], sw: [10, 18], sf: [0.50, 1.30], wind: 1.00, draw: 3.4, tex: CRISP },
-      { share: 0.13, r: [2.40, 4.60], vy: [86, 170], a: [0.40, 0.70], sw: [15, 27], sf: [0.30, 0.85], wind: 1.35, draw: 2.6, tex: BOKEH }
-    ];
-
-    let W = 0;
-    let H = 0;
-    let DPR = 1;
-    let flakes = [];
-    let raf = 0;
-    let last = 0;
-    let clock = 0;
-    let gustUntil = 0;
-    let gustStart = 0;
-    let gustPeak = 0;
-    let nextGust = 1.5;
-    const pointer = { x: -9999, y: -9999, on: false };
-    const hits = [];
-
-    const MAX_CANVAS_PIXELS = 8e6;   // cap the backing store on 4K / HiDPI panels
-
-    const seed = () => {
-      DPR = Math.min(window.devicePixelRatio || 1, 2);
-      W = Math.max(0, snowHost.clientWidth);
-      H = Math.max(0, snowHost.clientHeight);
-      if (!W || !H) {
-        flakes = [];
-        canvas.width = 0;
-        canvas.height = 0;
-        return;
-      }
-      const area = W * H;
-      if (area * DPR * DPR > MAX_CANVAS_PIXELS) {
-        DPR = Math.max(1, Math.sqrt(MAX_CANVAS_PIXELS / area));
-      }
-      canvas.width = Math.round(W * DPR);
-      canvas.height = Math.round(H * DPR);
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-      const density = Math.max(70, Math.min(320, Math.round(area / 11000)));
-      flakes = [];
-
-      LAYERS.forEach((L, li) => {
-        const count = Math.round(density * L.share);
-        for (let i = 0; i < count; i += 1) {
-          flakes.push({
-            l: li,
-            x: Math.random() * W,
-            y: Math.random() * H,
-            r: rnd(L.r[0], L.r[1]),
-            vy: rnd(L.vy[0], L.vy[1]),
-            a: rnd(L.a[0], L.a[1]),
-            ph: Math.random() * Math.PI * 2,
-            sw: rnd(L.sw[0], L.sw[1]),
-            sf: rnd(L.sf[0], L.sf[1]),
-            wind: L.wind,
-            draw: L.draw,
-            tex: L.tex,
-            gz: 0,
-            gdur: 1,
-            gnext: clock + rnd(2.5, 13)
-          });
-        }
-      });
-    };
-
-    const frame = (now) => {
-      const ms = last ? Math.min(64, now - last) : 16.7;
-      last = now;
-      const dt = ms / 1000;
-      clock += dt;
-
-      if (clock > nextGust) {
-        gustStart = clock;
-        gustPeak = rnd(0.6, 1.9);
-        const dur = rnd(1.6, 3.6);
-        nextGust = clock + dur + rnd(4.5, 11);
-        gustUntil = clock + dur;
-      }
-      let gust = 0;
-      if (clock < gustUntil) {
-        const u = (clock - gustStart) / Math.max(0.0001, gustUntil - gustStart);
-        gust = gustPeak * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, u))), 1.7);
-      }
-
-      const wind = (
-        0.55 * Math.sin(clock * 0.19) +
-        0.30 * Math.sin(clock * 0.47 + 1.7) +
-        0.16 * Math.sin(clock * 1.09 + 4.2)
-      ) + gust;
-
-      ctx.clearRect(0, 0, W, H);
-
-      hits.length = 0;
-
-      for (const f of flakes) {
-        const prevY = f.y;
-
-        f.ph += dt * f.sf;
-        const vx = Math.sin(f.ph) * f.sw + wind * 30 * f.wind;
-
-        if (pointer.on) {
-          const dx = f.x - pointer.x;
-          const dy = f.y - pointer.y;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < 22500) {
-            const d = Math.sqrt(d2) || 1;
-            const push = Math.pow(1 - d / 150, 2) * (f.l === 3 ? 340 : 130);
-            f.x += (dx / d) * push * dt;
-            f.y += (dy / d) * push * dt * 0.4;
-          }
-        }
-
-        f.x += vx * dt;
-        f.y += f.vy * (1 + gust * 0.3) * dt;
-
-        if (f.y - f.r > H + 14) {
-          f.y = -10 - f.r * 2;
-          f.x = Math.random() * W;
-        }
-        if (f.x < -16) f.x = W + 16;
-        if (f.x > W + 16) f.x = -16;
-
-        if (f.l > 0) {
-          for (const cap of caps) {
-            if (cap.top <= prevY || cap.top > f.y) continue;
-            if (f.x > cap.left + 3 && f.x < cap.right - 3) {
-              hits.push([cap, f.x]);
-              break;
-            }
-          }
-        }
-
-        const size = f.r * f.draw;
-
-        if (f.l === 3) {
-          const trail = Math.min(22, f.vy * 0.07);
-          for (let k = 3; k >= 1; k -= 1) {
-            const u = k / 3;
-            const s2 = size * (1 - 0.22 * u);
-            ctx.globalAlpha = f.a * 0.16 * (1 - u * 0.5);
-            ctx.drawImage(f.tex, f.x - s2 / 2 - vx * 0.012 * k, f.y - trail * u - s2 / 2, s2, s2);
-          }
-          ctx.globalAlpha = f.a;
-        } else if (f.l === 0) {
-          ctx.globalAlpha = f.a * (0.72 + 0.28 * Math.sin(clock * 0.6 + f.ph));
-        } else {
-          ctx.globalAlpha = f.a;
-        }
-
-        ctx.drawImage(f.tex, f.x - size / 2, f.y - size / 2, size, size);
-
-        if (f.l === 1 || f.l === 2) {
-          if (clock > f.gnext) {
-            f.gz = 0.0001;
-            f.gdur = rnd(0.18, 0.44);
-            f.gnext = clock + rnd(3, 12);
-          }
-          if (f.gz > 0) {
-            f.gz += dt / f.gdur;
-            if (f.gz >= 1) {
-              f.gz = 0;
-            } else {
-              const env = Math.sin(Math.PI * f.gz);
-              const gs = Math.max(6, f.r * 13);
-              ctx.globalCompositeOperation = 'lighter';
-              ctx.globalAlpha = env * 0.55;
-              ctx.drawImage(GLINT, f.x - gs / 2, f.y - gs / 2, gs, gs);
-              ctx.globalCompositeOperation = 'source-over';
-            }
-          }
-        }
-      }
-
-      ctx.globalAlpha = 1;
-
-      for (const [cap, x] of hits) landAt(cap, x);
-
-      raf = requestAnimationFrame(frame);
-    };
-
-    const start = () => {
-      if (reduceMotion.matches || document.hidden) return;
-      cancelAnimationFrame(raf);
-      last = 0;
-      raf = requestAnimationFrame(frame);
-    };
-
-    const stop = () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
-      ctx.clearRect(0, 0, W, H);
-    };
-
-    seed();
-    measureCaps();
-    start();
-
-    let snowTimer;
-    window.addEventListener('resize', () => {
-      clearTimeout(snowTimer);
-      snowTimer = setTimeout(() => { seed(); measureCaps(); }, 180);
-    });
-
-    window.addEventListener('scroll', () => {
-      if (capRectsDirty) return;
-      capRectsDirty = true;
-      requestAnimationFrame(measureCaps);
-    }, { passive: true });
-
-    window.addEventListener('pointermove', (e) => {
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-      pointer.on = true;
-    }, { passive: true });
-
-    const releasePointer = () => { pointer.on = false; };
-    document.documentElement.addEventListener('pointerleave', releasePointer);
-    document.addEventListener('pointerleave', releasePointer);
-    window.addEventListener('blur', releasePointer);
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stop();
-      else start();
-    });
-
-    onMediaChange(reduceMotion, (e) => {
-      if (e.matches) stop();
-      else start();
     });
   };
 
-  if (snowHost) initSnow(snowHost);
+  strings.forEach(build);
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { const s = strings.find((x) => x.host === e.target); if (s) s.seen = e.isIntersecting; }));
+    strings.forEach((s) => io.observe(s.host));
+  }
+
+  /* ---------- drifts: one smooth bank along the top edge of each panel ---------- */
+  const capHosts = $all('.card, .monitor, .contact-card');
+  const drift = (host, index) => {
+    const w = Math.round(host.clientWidth);
+    if (w < 80 || host.dataset.cap === String(w)) return;
+    host.dataset.cap = String(w);
+    host.querySelector(':scope > .snowcap')?.remove();
+    const radius = parseFloat(getComputedStyle(host).borderTopLeftRadius) || 16;
+    const inset = radius * .35;
+    const base = 18;                                   // the panel's top edge inside the drawing
+    const steps = Math.max(4, Math.round(w / 56));
+    const step = (w - inset * 2) / steps;
+    let top = `M${inset} ${base + 3}Q${inset} ${base - 6} ${inset + step * .4} ${base - 7}`;
+    let px = inset + step * .4;
+    for (let i = 1; i < steps; i += 1) {
+      const x = inset + i * step + rnd(-step * .2, step * .2);
+      const y = base - rnd(5, 11);
+      top += `C${px + (x - px) * .5} ${y - rnd(1, 5)} ${px + (x - px) * .5} ${y + rnd(-1, 2)} ${x} ${y}`;
+      px = x;
+    }
+    top += `Q${w - inset} ${base - 9} ${w - inset} ${base + 3}`;
+    let under = '';
+    let x = w - inset;
+    while (x > inset + 8) {
+      const len = Math.min(rnd(18, 46), x - inset);
+      const hang = Math.random() < .35 ? rnd(8, 15) : rnd(1, 5);
+      under += `C${x - len * .25} ${base + hang} ${x - len * .75} ${base + hang} ${x - len} ${base + rnd(1, 4)}`;
+      x -= len;
+    }
+    const d = `${top}${under}L${inset} ${base + 3}Z`;
+    const svg = el('svg', { class: 'snowcap', viewBox: `0 0 ${w} 40`, width: w, height: 40, 'aria-hidden': 'true', focusable: 'false' });
+    const grad = el('linearGradient', { id: `drift-${index}`, x1: 0, y1: 0, x2: 0, y2: 1 }, el('defs', {}, svg));
+    [['0', '#FFFFFF'], ['.55', '#F1EBFF'], ['1', '#BFAAEC']].forEach(([offset, c]) => el('stop', { offset, 'stop-color': c }, grad));
+    el('path', { d, fill: `url(#drift-${index})`, class: 'bank' }, svg);
+    for (let i = 0; i < w / 70; i += 1) {
+      const star = el('circle', { cx: rnd(inset + 6, w - inset - 6), cy: base + rnd(-5, 1), r: rnd(.8, 1.5), fill: '#fff', class: 'twinkle' }, svg);
+      star.style.animationDelay = `${rnd(0, 4).toFixed(2)}s`;
+    }
+    host.appendChild(svg);
+  };
+  const drifts = () => capHosts.forEach(drift);
+  drifts();
+
+  let timer;
+  addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { strings.forEach(build); drifts(); }, 180); });
+  addEventListener('load', () => { strings.forEach(build); drifts(); }, { once: true });
+
+  /* ---------- falling snow ---------- */
+  const host = document.getElementById('snow');
+  const canvas = host && document.createElement('canvas');
+  const ctx = canvas?.getContext('2d');
+  if (still) { strings.forEach((s) => s.bulbs.forEach((b) => { b.glow.style.opacity = '.3'; })); return; }
+
+  const sprite = (size, paint) => { const c = document.createElement('canvas'); c.width = c.height = size; paint(c.getContext('2d'), size / 2); return c; };
+  const soft = sprite(32, (c, m) => {
+    const g = c.createRadialGradient(m, m, 0, m, m, m);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.4, 'rgba(244,238,255,.85)'); g.addColorStop(1, 'rgba(220,205,255,0)');
+    c.fillStyle = g; c.fillRect(0, 0, m * 2, m * 2);
+  });
+  const crystal = sprite(64, (c, m) => {
+    c.strokeStyle = '#fff'; c.lineWidth = 3; c.lineCap = 'round'; c.shadowColor = '#C9AEFF'; c.shadowBlur = 5;
+    c.translate(m, m);
+    for (let i = 0; i < 6; i += 1) {
+      c.rotate(Math.PI / 3);
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -m * .82);
+      c.moveTo(0, -m * .46); c.lineTo(-m * .2, -m * .64); c.moveTo(0, -m * .46); c.lineTo(m * .2, -m * .64);
+      c.stroke();
+    }
+  });
+
+  let W = 0, H = 0, flakes = [];
+  const flake = (depth) => ({
+    depth, x: rnd(0, W), y: rnd(0, H), vx: 0, vy: 0, phase: rnd(0, 6.3), sway: rnd(8, 26), spin: rnd(-.8, .8), turn: rnd(0, 6.3),
+    crystal: depth > .72 && Math.random() < .6,
+    size: depth > .72 ? rnd(9, 18) : 2 + depth * 6,
+    fall: 14 + depth * 62 + rnd(-6, 8), alpha: .25 + depth * .6,
+  });
+  const seed = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = clamp(Math.round(W * H / 8500), 60, 190);
+    flakes = Array.from({ length: count }, (_, i) => flake(i / count)); // drawn back to front
+  };
+  if (ctx) { host.appendChild(canvas); seed(); addEventListener('resize', seed); }
+
+  let gustAt = 4, gust = 0;
+  addEventListener('music:beat', (e) => { flakes.forEach((f) => { f.vy -= f.depth * 26 * e.detail; f.vx += rnd(-22, 22) * f.depth * e.detail; }); });
+
+  const moveSnow = (dt, t, scrolled) => {
+    const m = music();
+    if (t > gustAt) { gust = rnd(-55, 55); gustAt = t + rnd(5, 11); }
+    gust *= 1 - dt * .45;
+    const wind = Math.sin(t * .23) * 14 + Math.sin(t * .61 + 2) * 7 + gust;
+    const stir = performance.now() - mouse.t < 120;
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      if (stir) {
+        const dx = f.x - mouse.x, dy = f.y - mouse.y, d = Math.hypot(dx, dy);
+        if (d < 130) {
+          const k = (1 - d / 130) ** 2 * (.4 + f.depth);
+          f.vx += (mouse.vx * .9 + dx / (d || 1) * 260 - dy / (d || 1) * 160) * k * dt * 4;
+          f.vy += (mouse.vy * .5 + dy / (d || 1) * 260 + dx / (d || 1) * 160) * k * dt * 4;
+        }
+      }
+      f.vx *= 1 - dt * 1.8; f.vy *= 1 - dt * 1.8;
+      f.phase += dt * (.6 + f.depth);
+      f.turn += f.spin * dt * (m ? 1 + m.level * 4 : 1);
+      f.x += (f.vx + wind * (.3 + f.depth) + Math.sin(f.phase) * f.sway) * dt;
+      f.y += (f.vy + f.fall * (m ? 1 + m.level * .5 : 1)) * dt - scrolled * f.depth * .35;
+      if (f.y > H + 20) { f.y = -20; f.x = rnd(0, W); } else if (f.y < -24) f.y = H + 16;
+      if (f.x > W + 20) f.x = -20; else if (f.x < -20) f.x = W + 20;
+      const size = f.size * (m ? 1 + m.bass * f.depth * .45 : 1);
+      ctx.globalAlpha = f.crystal ? f.alpha * .85 : f.alpha;
+      if (f.crystal) {
+        ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.turn); ctx.drawImage(crystal, -size / 2, -size / 2, size, size); ctx.restore();
+      } else ctx.drawImage(soft, f.x - size / 2, f.y - size / 2, size, size);
+    }
+    ctx.globalAlpha = 1;
+  };
+
+  let last = performance.now(), lastY = scrollY;
+  const frame = (now) => {
+    const dt = Math.min(.04, (now - last) / 1000); last = now;
+    const scrolled = scrollY - lastY; lastY = scrollY;
+    if (!document.hidden && dt > 0) {
+      moveLights(dt, now / 1000, scrolled / dt);
+      if (ctx) moveSnow(dt, now / 1000, scrolled);
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
 })();

@@ -229,9 +229,7 @@ html.js .steps[data-reveal]:not(.is-in) li::after { transform: scaleY(0); }
 .radio-toggle { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line-hot); font-weight: 600; box-shadow: 0 14px 30px -12px #000; }
 .eq { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
 .eq i { width: 3px; height: 5px; background: var(--lilac); border-radius: 2px; }
-.is-playing .eq i { animation: eq .8s ease-in-out infinite alternate; }
-.eq i:nth-child(2) { animation-delay: -.3s !important; } .eq i:nth-child(3) { animation-delay: -.6s !important; }
-@keyframes eq { to { height: 14px; } }
+.eq { height: 18px; }
 .radio-panel { width: min(290px, 100vw - 36px); padding: 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-hot); animation: open .4s var(--out); }
 .radio-title { font-weight: 700; } .radio-artist { color: var(--ink-dim); font-size: .9rem; }
 .radio-bar { height: 3px; margin: 12px 0; background: var(--line); } .radio-bar i { display: block; height: 100%; width: 0; background: var(--violet); }
@@ -368,3 +366,11 @@ html.has-cursor .cursor.is-away { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .field, .cursor { display: none; } }
 @media print { .field, .cursor, .dock, .floaters { display: none !important; } }
 @media (min-width: 821px) { .head-inner .btn-head { order: 3; } .head-inner .nav { order: 2; } }
+
+/* smoother response to the pointer */
+.btn { transition: transform .35s var(--out), translate .45s var(--out), box-shadow .35s; }
+.card { transition: transform .25s ease-out, translate .5s var(--spring), border-color .3s, box-shadow .4s, filter .4s; }
+/* radio is on: the accents come alive */
+html.is-live .ticker { filter: brightness(1.18) saturate(1.2); }
+html.is-live .status i { animation-duration: .9s; }
+html.is-live .card:hover { box-shadow: 0 24px 60px -20px var(--pink); }

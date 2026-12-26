@@ -1,163 +1,22 @@
 /* Holiday layer styles. Elements only exist in season. */
-:root { --bulb-rose: #FF6F8B; --ease: cubic-bezier(.22, .61, .36, 1); }
-/* ==========================================================================
-   Christmas lights — real bulbs on a sagging wire, drawn as SVG by main.js
-   ========================================================================== */
-.lights {
-  display: block;
-  position: relative;
-  width: 100%;
-  height: 30px;
-}
+:root { --ease: cubic-bezier(.22, .61, .36, 1); }
+
+.lights { display: block; position: relative; width: 100%; height: 44px; }
 .lights svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.lights .wire { fill: none; stroke: #7A62B8; stroke-width: 1.6; stroke-linecap: round; }
+.lights .pin { fill: #B9A3F0; }
+.lights .socket { fill: #2B1C55; stroke: #8E77CC; stroke-width: .8; }
+.lights .glow { opacity: .25; filter: blur(5px); }
 
-.lights .wire {
-  fill: none;
-  stroke: rgba(198, 169, 255, .30);
-  stroke-width: 1;
-  stroke-linecap: round;
-}
-.lights .socket { fill: #241B3D; }
-.lights .bulb { transform-box: fill-box; transform-origin: top center; }
+/* strung along the underside of the header */
+.site-head > .lights { position: absolute; left: 0; right: 0; bottom: -38px; height: 40px; z-index: 0; pointer-events: none; }
+/* a short garland over each section title */
+.section-head > .lights { max-width: 340px; margin-bottom: 26px; }
 
-.lights .glow {
-  opacity: .55;
-  animation: bulbGlow 3.6s var(--ease) infinite;
-  animation-delay: var(--d, 0s);
-}
-.lights .glass {
-  animation: bulbGlass 3.6s var(--ease) infinite;
-  animation-delay: var(--d, 0s);
-}
+.snowcap { position: absolute; left: 0; top: -18px; width: 100%; height: 40px; z-index: 1; overflow: visible; pointer-events: none; }
+.snowcap .bank { filter: drop-shadow(0 4px 5px rgba(8, 2, 28, .45)); }
+.snowcap .twinkle { opacity: 0; animation: twinkle 4s var(--ease) infinite; }
+@keyframes twinkle { 45% { opacity: 1; } 60% { opacity: 0; } }
 
-@keyframes bulbGlow {
-  0%, 100% { opacity: .50; }
-  46%      { opacity: .86; }
-  62%      { opacity: .58; }
-}
-@keyframes bulbGlass {
-  0%, 100% { filter: brightness(1); }
-  48%      { filter: brightness(1.35); }
-}
-
-/* header edge lights, hanging off the sticky bar */
-.site-head > .lights {
-  position: absolute;
-  left: 0; right: 0; bottom: -22px;
-  height: 24px;
-  z-index: 0;
-  pointer-events: none;
-  opacity: .95;
-}
-
-/* ==========================================================================
-   Settled snow — generated per panel by main.js. Not a tiled edge: each panel
-   gets its own drift line, frost grains, a cast shadow and a sheen.
-   ========================================================================== */
-.snowcap {
-  position: absolute;
-  left: 0; top: -26px;
-  width: 100%; height: 60px;
-  z-index: 6;
-  pointer-events: none;
-  overflow: visible;
-  /* overhang the top edge, never the sides */
-  clip-path: inset(-70px 0px -70px 0px);
-}
-
-.snowcap .cap-drips {
-  filter: blur(.35px) drop-shadow(0 2px 3px rgba(5, 2, 16, .40));
-}
-
-.snowcap .cap-fluff {
-  fill: #FFFFFF;
-  filter: blur(1.1px);
-}
-
-/* the body is a union of soft blobs, so it needs only a light touch — the
-   shadow under it is what gives the bank thickness */
-.snowcap .cap-body {
-  filter: blur(.85px)
-          drop-shadow(0 2px 2px rgba(5, 2, 16, .52))
-          drop-shadow(0 6px 9px rgba(5, 2, 16, .26));
-}
-
-.snowcap .cap-dust .twinkle {
-  animation: frostTwinkle var(--tw-dur, 4s) var(--ease) var(--tw-delay, 0s) infinite;
-}
-@keyframes frostTwinkle {
-  0%, 100% { opacity: .16; }
-  42%      { opacity: .82; }
-}
-
-/* a slow band of light crossing the snow */
-.snowcap .cap-sheen {
-  transform-box: fill-box;
-  opacity: 0;
-  animation: capSheen 22s var(--ease) var(--sheen-delay, 0s) infinite;
-}
-@keyframes capSheen {
-  0%, 58%   { opacity: 0; transform: translateX(-100%); }
-  64%       { opacity: .30; }
-  74%       { opacity: .18; }
-  86%, 100% { opacity: 0; transform: translateX(100%); }
-}
-
-/* a flake lands on the drift */
-.snowcap .land-core {
-  fill: #fff;
-  transform-box: fill-box; transform-origin: center;
-  animation: landCore .55s var(--ease-out) forwards;
-}
-@keyframes landCore {
-  0%   { opacity: 1;  transform: scale(.2); }
-  55%  { opacity: .95; transform: scale(1.6); }
-  100% { opacity: 0;  transform: scale(.7); }
-}
-
-.snowcap .land-halo {
-  fill: rgba(255, 255, 255, .5);
-  transform-box: fill-box; transform-origin: center;
-  animation: landHalo .8s var(--ease-out) forwards;
-}
-@keyframes landHalo {
-  0%   { opacity: 0;   transform: scale(.2); }
-  32%  { opacity: .55; transform: scale(.95); }
-  100% { opacity: 0;   transform: scale(2.2); }
-}
-
-.snowcap .land-bit {
-  fill: #fff;
-  transform-box: fill-box; transform-origin: center;
-  animation: landBit .7s var(--ease-out) forwards;
-}
-@keyframes landBit {
-  0%   { opacity: .95; transform: translate(0, 0) scale(1); }
-  100% { opacity: 0;   transform: translate(var(--bx, 3px), var(--by, 3px)) scale(.3); }
-}
-
-/* occasionally the new grain slips down the drift before it holds */
-.snowcap .land-slide {
-  fill: #fff;
-  transform-box: fill-box; transform-origin: center;
-  animation: landSlide 2.4s var(--ease) forwards;
-}
-@keyframes landSlide {
-  0%   { opacity: 0;   transform: translate(0, 0); }
-  16%  { opacity: .85; }
-  68%  { opacity: .55; transform: translate(var(--dx, 0), var(--sl, 5px)); }
-  100% { opacity: 0;   transform: translate(var(--dx, 0), var(--sl, 5px)); }
-}
-
-/* ==========================================================================
-   Snowfall — three depth layers, pre-rendered soft sprite
-   ========================================================================== */
-.snow {
-  position: fixed; inset: 0; z-index: 2;
-  pointer-events: none;
-}
+.snow { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 .snow canvas { display: block; width: 100%; height: 100%; }
-
-
-.section-head > .lights { max-width: 280px; margin-bottom: 18px; }
-.snowcap { pointer-events: none; z-index: 1; overflow: visible; }

@@ -80,7 +80,7 @@
       <label><span class="visually-hidden">Volume</span><input type="range" min="0" max="100" value="45" data-radio-volume></label>
     </div>
   </div>
-  <button type="button" class="radio-toggle" aria-expanded="false" aria-controls="radio-panel"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Radio</span></button>
+  <button type="button" class="radio-toggle" aria-expanded="false" aria-controls="radio-panel"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Radio</span></button>
   <audio preload="none"></audio>
 </aside>
 
@@ -90,6 +90,7 @@
 </dialog>
 
 <script type="application/json" id="tracks">{{radio}}</script>
+<script src="music.js?v={{v}}" defer></script>
 <script src="holiday.js?v={{v}}" defer></script>
 <script src="fx.js?v={{v}}" defer></script>
 <script src="app.js?v={{v}}" defer></script>

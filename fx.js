@@ -1,4 +1,4 @@
-/* Mouse-reactive layer: greeting, living background, cursor, letters, parallax, sparks, swinging lights.
+/* Mouse-reactive layer: greeting, living background, cursor, letters, parallax and sparks.
    Runs before app.js. Everything here is decoration: the page works without it. */
 (() => {
   'use strict';
@@ -35,6 +35,7 @@
   }
 
   if (still) return;
+  const music = () => (window.Music && window.Music.on ? window.Music : null);
   root.classList.add('fx');
 
   /* ---------- headline split into letters ---------- */
@@ -103,6 +104,8 @@
       for (let x = gap / 2; x < W; x += gap) {
         const dx = x - p.sx, dy = y - p.sy, d = Math.hypot(dx, dy) || 1;
         const near = fine ? clamp(1 - d / 190, 0, 1) : 0;
+        const m = music();
+        const beat = m ? m.bands[Math.min(7, Math.floor(Math.abs(x - W / 2) / (W / 2) * 8))] : 0; // bass in the middle, treble at the sides
         let push = near * near * 26;
         for (const w of waves) {
           const age = (t - w.t) / 1100;
@@ -110,10 +113,10 @@
           if (ring < 44) push += (1 - ring / 44) * (1 - age) * 20;
         }
         const breathe = Math.sin(t / 900 + (x + y) / 170) * .5 + .5;
-        const r = 1 + near * 2.2 + push * .05 + breathe * .35;
-        ctx.fillStyle = `hsla(${262 + near * 55}, 100%, ${72 + near * 14}%, ${.16 + near * .7 + breathe * .08 + push * .012})`;
+        const r = 1 + near * 2.2 + push * .05 + breathe * .35 + beat * 1.6;
+        ctx.fillStyle = `hsla(${262 + near * 55}, 100%, ${72 + near * 14}%, ${.16 + near * .7 + breathe * .08 + push * .012 + beat * .32})`;
         ctx.beginPath();
-        ctx.arc(x + (dx / d) * push, y + (dy / d) * push, r, 0, 6.283);
+        ctx.arc(x + (dx / d) * push, y + (dy / d) * push - beat * beat * 9, r, 0, 6.283);
         ctx.fill();
       }
     }
@@ -159,23 +162,12 @@
     }
   });
 
-  /* ---------- bulbs swing when the mouse brushes them ---------- */
-  let lastSwing = 0;
-  addEventListener('pointermove', (e) => {
-    if (!holiday || performance.now() - lastSwing < 70) return;
-    lastSwing = performance.now();
-    $$('[data-lights]').forEach((host) => {
-      const r = host.getBoundingClientRect();
-      if (e.clientY < r.top - 14 || e.clientY > r.bottom + 14) return;
-      $$('.bulb', host).forEach((bulb) => {
-        const b = bulb.getBoundingClientRect();
-        const d = e.clientX - (b.left + b.width / 2);
-        if (Math.abs(d) > 30 || bulb.getAnimations().length) return;
-        const k = d > 0 ? 1 : -1;
-        bulb.animate({ rotate: ['0deg', `${34 * k}deg`, `${-22 * k}deg`, `${12 * k}deg`, `${-5 * k}deg`, '0deg'] }, { duration: 1400, easing: 'ease-out' });
-      });
-    });
-  }, { passive: true });
+  /* beats send rings out from the middle of the screen */
+  let lastRing = 0;
+  addEventListener('music:beat', (e) => {
+    const t = performance.now();
+    if (e.detail > .45 && t - lastRing > 700) { lastRing = t; waves.push({ x: innerWidth / 2, y: innerHeight * .42, t }); }
+  });
 
   /* ---------- per-section spotlight ---------- */
   if (fine) $$('.section, .site-foot').forEach((s) => s.addEventListener('pointermove', (e) => {
@@ -190,14 +182,19 @@
   const lines = $$('[data-line]');
   const heads = $$('.section-head h2');
   const ring = cursor && { x: p.x, y: p.y };
+  let before = performance.now();
   const frame = (t) => {
-    p.sx += (p.x - p.sx) * .09; p.sy += (p.y - p.sy) * .09;
-    p.rx += ((p.x / innerWidth - .5) - p.rx) * .07;
-    p.ry += ((p.y / innerHeight - .5) - p.ry) * .07;
+    const steps = clamp((t - before) / 16.7, 0, 3); before = t;       // same speed on any screen
+    const ease = (k) => 1 - (1 - k) ** steps;
+    const m = music();
+    p.sx += (p.x - p.sx) * ease(.1); p.sy += (p.y - p.sy) * ease(.1);
+    p.rx += ((p.x / innerWidth - .5) - p.rx) * ease(.07);
+    p.ry += ((p.y / innerHeight - .5) - p.ry) * ease(.07);
     if (!document.hidden) {
       drawField(t);
       if (ring && fine) {
-        ring.x += (p.x - ring.x) * .22; ring.y += (p.y - ring.y) * .22;
+        ring.x += (p.x - ring.x) * ease(.28); ring.y += (p.y - ring.y) * ease(.28);
+        cursor.firstElementChild.style.scale = m ? (1 + m.bass * .45).toFixed(3) : '';
         cursor.style.transform = `translate3d(${ring.x}px, ${ring.y}px, 0)`;
         cursor.classList.toggle('is-ready', p.moved);
       }
@@ -205,17 +202,20 @@
         floaters.forEach((el, i) => {
           const depth = Number(el.dataset.depth);
           const bob = Math.sin(t / 1300 + i * 1.7) * 9;
-          el.style.transform = `translate3d(${p.rx * depth * 1.8}px, ${p.ry * depth * 1.3 + bob - scrollY * depth / 260}px, 0) rotate(${(i % 2 ? 5 : -6) + p.rx * depth / 8}deg)`;
+          el.style.transform = `translate3d(${p.rx * depth * 1.8}px, ${p.ry * depth * 1.3 + bob - scrollY * depth / 260}px, 0) rotate(${(i % 2 ? 5 : -6) + p.rx * depth / 8}deg) scale(${(1 + (m ? m.bands[i] * .13 : 0)).toFixed(3)})`;
         });
-        /* hovering a letter lifts it and its neighbours */
-        if (fine && p.moved) letters.forEach((l) => {
-          const r = l.el.getBoundingClientRect();
-          const d = Math.hypot(p.x - (r.left + r.width / 2), p.y - (r.top + r.height / 2 + l.lift));
-          const want = clamp(1 - d / 130, 0, 1) * 18;
+        /* letters lift under the mouse, and ride the music like an equaliser */
+        letters.forEach((l, i) => {
+          let want = m ? m.bands[i % 8] * 16 : 0;
+          if (fine && p.moved) {
+            const r = l.el.getBoundingClientRect();
+            const d = Math.hypot(p.x - (r.left + r.width / 2), p.y - (r.top + r.height / 2 + l.lift));
+            want += clamp(1 - d / 130, 0, 1) * 18;
+          }
           if (Math.abs(want - l.lift) < .05) return;
-          l.lift += (want - l.lift) * .18;
-          l.el.style.translate = `0 ${-l.lift}px`;
-          l.el.style.scale = String(1 + l.lift / 220);
+          l.lift += (want - l.lift) * ease(m ? .35 : .18);
+          l.el.style.translate = `0 ${(-l.lift).toFixed(2)}px`;
+          l.el.style.scale = (1 + l.lift / 240).toFixed(3);
         });
         if (rise) {
           /* the edit suite lies back, then stands up as you scroll to it */
