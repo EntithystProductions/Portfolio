@@ -41,6 +41,11 @@ export const WIDGETS = {
     fields: [f('text', 'Text (blank line starts a new paragraph)', 'area'), f('chips', 'Skills, one per line', 'lines'), f('steps', 'Process steps, one per line', 'lines')],
     defaults: { title: 'About', text: '', chips: [], steps: [] },
   },
+  howto: {
+    name: 'How it works', icon: '➊', about: 'Numbered steps that show a new client what to do.',
+    fields: [list('items', 'Steps', 'step', [f('title', 'Step'), f('text', 'What happens', 'area')])],
+    defaults: { title: 'How it works', items: [] },
+  },
   contact: {
     name: 'Contact', icon: '✉', about: 'Email button with a copy option and details.',
     fields: [f('text', 'Text', 'area'), list('facts', 'Details', 'detail', [f('title', 'Label'), f('value', 'Value')])],
@@ -107,6 +112,15 @@ export const youtubeId = (v = '') => {
   return m ? m[1] : (/^[\w-]{11}$/.test(s) ? s : '');
 };
 
+/* Only a real fiverr.com address becomes the order button. */
+export const fiverrUrl = (site) => (/^https:\/\/([a-z]+\.)?fiverr\.com\/\S+$/i.test(String(site.fiverr || '').trim()) ? site.fiverr.trim() : '');
+const orderButton = (site, fallbackLabel, fallbackLink, extra = '') => {
+  const url = fiverrUrl(site);
+  const label = url ? 'Order on Fiverr' : fallbackLabel;
+  const href = url || safeUrl(fallbackLink);
+  return label && href ? `<a class="btn btn-primary ${extra}" href="${esc(href)}"${ext(href)}><span>${esc(label)}</span></a>` : '';
+};
+
 const paras = (t = '') => String(t).split(/\n\s*\n/).filter((p) => p.trim()).map((p) => `<p>${esc(p.trim())}</p>`).join('');
 const arr = (v) => (Array.isArray(v) ? v : []);
 const ext = (url) => (/^https?:/i.test(url) ? ' target="_blank" rel="noopener noreferrer"' : '');
@@ -146,18 +160,24 @@ const videoCard = (v) => {
 };
 
 const RENDER = {
-  hero(w, site) {
+  hero(w, site, content) {
     const clips = arr(w.clips).filter((c) => c.video || c.poster);
     const first = clips[0];
+    // floating stills around the headline, taken from the work itself
+    const stills = arr(content.widgets).filter((x) => x.type === 'videos' && !x.hidden).flatMap((x) => arr(x.items)).filter((v) => v.poster && safeUrl(v.poster)).slice(0, 4);
+    const facts = arr(arr(content.widgets).find((x) => x.type === 'contact' && !x.hidden)?.facts);
     return `<section class="hero" id="${w.id}" data-widget="hero" aria-labelledby="${w.id}-title">
+<div class="floaters" aria-hidden="true">${stills.map((v, i) => `<span class="floater floater-${i + 1}" data-depth="${[34, -26, -40, 22][i]}"><img src="${esc(safeUrl(v.poster))}" alt="" width="1280" height="720"></span>`).join('')}</div>
 <div class="shell">
   <div class="hero-copy">
+    <p class="hello" data-hello>Welcome in</p>
     <p class="status-row">${w.status ? `<span class="status"><i aria-hidden="true"></i>${esc(w.status)}</span>` : ''}<span class="season-chip holiday-only" data-countdown></span></p>
-    <h1 id="${w.id}-title" class="hero-title"><span class="cut"><span>${esc(w.line1)}</span></span> <span class="cut accent"><span>${esc(w.line2)}</span></span></h1>
+    <h1 id="${w.id}-title" class="hero-title" data-letters><span class="cut"><span>${esc(w.line1)}</span></span> <span class="cut accent"><span>${esc(w.line2)}</span></span></h1>
     <p class="hero-sub">${esc(w.sub)}</p>
-    <div class="actions">${button(w.primary, w.primaryLink)}${button(w.secondary, w.secondaryLink, 'ghost')}</div>
+    <div class="actions">${orderButton(site, w.primary, w.primaryLink, 'btn-big')}${button(w.secondary, w.secondaryLink, 'ghost btn-big')}</div>
+    ${facts.length ? `<ul class="assurances">${facts.map((x) => `<li><span>${esc(x.title)}</span> ${esc(x.value)}</li>`).join('')}</ul>` : ''}
   </div>
-  ${first ? `<div class="editor" data-editor aria-label="Preview timeline of ${esc(site.name)} clips" role="group">
+  ${first ? `<div class="editor-wrap" data-rise><div class="editor" data-editor aria-label="Preview timeline of ${esc(site.name)} clips" role="group">
     <div class="monitor">
       <video data-monitor muted playsinline preload="none" poster="${esc(safeUrl(first.poster))}" aria-label="Clip preview"></video>
       <p class="monitor-name" data-clip-name>${esc(first.title)}</p>
@@ -173,14 +193,14 @@ const RENDER = {
       <div class="track track-audio" data-wave aria-hidden="true"></div>
       <div class="playhead" data-playhead role="slider" tabindex="0" aria-label="Timeline position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
     </div>
-  </div>` : ''}
+  </div></div>` : ''}
 </div></section>`;
   },
   ticker(w) {
     const run = `<span>${arr(w.words).map((x) => `<i>${esc(x)}</i>`).join('')}</span>`;
     return `<div class="ticker" id="${w.id}" data-widget="ticker"${w.season && w.season !== 'always' ? ` data-season="${w.season}"` : ''} aria-hidden="true"><div class="ticker-track" data-ticker>${run}${run}${run}</div></div>`;
   },
-  videos: (w) => section(w, `<div class="grid">${arr(w.items).map(videoCard).join('')}</div>`),
+  videos: (w) => section(w, `<div class="grid${arr(w.items).length === 3 ? ' is-feature' : ''}">${arr(w.items).map(videoCard).join('')}</div>`),
   cards: (w) => section(w, `<div class="grid">${arr(w.items).map((c) => {
     const url = safeUrl(c.link);
     const tag = url ? 'a' : 'article';
@@ -193,12 +213,16 @@ const RENDER = {
       <ul class="chips">${arr(w.chips).map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>
     ${arr(w.steps).length ? `<ol class="steps" data-reveal="steps">${arr(w.steps).map((s, i) => `<li style="--i:${i}">${esc(s)}</li>`).join('')}</ol>` : ''}
   </div>`),
+  howto: (w) => section(w, `<ol class="howto" data-line>${arr(w.items).map((x, i) => `<li class="card howto-card" data-reveal data-tilt style="--i:${i}"><b aria-hidden="true">${i + 1}</b><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></li>`).join('')}</ol>`, 'section-howto'),
   contact(w, site) {
     const mail = esc(site.email);
+    const url = fiverrUrl(site);
+    const showMail = !url || site.showEmail !== 'no';
     return section(w, `<div class="contact-card" data-reveal>
     <div>${paras(w.text)}
-      <div class="actions"><a class="btn btn-primary" href="mailto:${mail}?subject=Video%20project"><span>${mail}</span></a>
-      <button type="button" class="btn btn-ghost" data-copy="${mail}"><span data-copy-label aria-live="polite">Copy email</span></button></div></div>
+      <div class="actions">${url ? orderButton(site, '', '', 'btn-big') : (showMail ? `<a class="btn btn-primary btn-big" href="mailto:${mail}?subject=Video%20project"><span>Email me your idea</span></a>` : '')}
+      ${showMail ? `<button type="button" class="btn btn-ghost btn-big" data-copy="${mail}"><span data-copy-label aria-live="polite">Copy email</span></button>` : ''}</div>
+      ${showMail ? `<p class="mail-line"><a href="mailto:${mail}">${mail}</a></p>` : ''}</div>
     <dl>${arr(w.facts).map((x) => `<div><dt>${esc(x.title)}</dt><dd>${esc(x.value)}</dd></div>`).join('')}</dl>
   </div>`);
   },
@@ -228,7 +252,10 @@ export function renderPage(content, template, version = 'dev') {
     brand: esc(site.brand), brandSub: esc(site.brandSub), tagline: esc(site.tagline), email: esc(site.email),
     holiday: ['on', 'off'].includes(site.holiday) ? site.holiday : 'auto',
     greeting: esc(site.greeting), image: esc(new URL(safeUrl(site.shareImage) || 'assets/icon-512.png', site.url || 'https://example.com/').href),
-    nav, main: widgets.map((w) => RENDER[w.type](w, site)).join('\n'),
+    cta: orderButton(site, 'Start a project', '#contact', 'btn-head'),
+    dock: orderButton(site, 'Start a project', '#contact'),
+    footmail: fiverrUrl(site) && site.showEmail === 'no' ? '' : `<p><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></p>`,
+    nav, main: widgets.map((w) => RENDER[w.type](w, site, content)).join('\n'),
     radio: JSON.stringify(arr(site.tracks).filter((t) => safeUrl(t.src))).replace(/</g, '\\u003c'),
     jsonLd, v: version,
   };

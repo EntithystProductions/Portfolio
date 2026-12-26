@@ -58,7 +58,9 @@
         "artist": "The Low Light Trio",
         "src": "https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621400/The_Low_Light_Trio_-_Nocturne_in_Blue_SPOTISAVER.mp3"
       }
-    ]
+    ],
+    "fiverr": "",
+    "showEmail": "yes"
   },
   "widgets": [
     {
@@ -104,6 +106,28 @@
         "Sound design",
         "Colour",
         "Delivery"
+      ]
+    },
+    {
+      "id": "start",
+      "type": "howto",
+      "season": "always",
+      "title": "New here? Welcome in.",
+      "note": "Getting an edit takes three steps, and you don't need to know any editing words.",
+      "nav": "How it works",
+      "items": [
+        {
+          "title": "Share your idea",
+          "text": "Tell me what you’re making. A reference video, a link or a rough description is enough."
+        },
+        {
+          "title": "Order on Fiverr",
+          "text": "Choose what fits your project. Ordering and payment happen on Fiverr."
+        },
+        {
+          "title": "Get your edit",
+          "text": "I cut it, you watch it, and you get it in the format you need."
+        }
       ]
     },
     {

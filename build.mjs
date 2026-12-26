@@ -3,7 +3,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { renderPage } from './render.js';
 
-const files = ['template.html', 'content.json', 'render.js', 'season.js', 'app.js', 'styles.css', 'holiday.js', 'holiday.css', 'robots.txt', 'sitemap.xml', 'site.webmanifest'];
+const files = ['template.html', 'content.json', 'render.js', 'season.js', 'app.js', 'fx.js', 'music.js', 'styles.css', 'holiday.js', 'holiday.css', 'robots.txt', 'sitemap.xml', 'site.webmanifest'];
 const hash = createHash('sha1');
 for (const file of files) hash.update(await readFile(file));
 const version = hash.digest('hex').slice(0, 10);

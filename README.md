@@ -32,3 +32,11 @@ Each widget can also be set to show only in, or only outside, the holidays.
     python3 -m http.server -d _site 8000
 
 A new widget type needs one entry in `WIDGETS` and one renderer in `render.js`.
+
+## Fiverr
+
+In the editor, open the site settings and paste your Fiverr address (`https://www.fiverr.com/…`). The main buttons then read "Order on Fiverr". Until then they say "Start a project" and point to the contact section. You can also choose to hide your email once the link is set.
+
+`fx.js` holds the mouse effects. They switch off for visitors who ask for reduced motion.
+
+`music.js` reads the radio so the dots, headline, lights and snow move with it. `holiday.js` draws the light strings and snow.

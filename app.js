@@ -195,7 +195,7 @@
     const step = (now) => {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
       const boost = Math.min(500, Math.abs(scrollY - lastY) / Math.max(dt, .001) * .25); lastY = scrollY;
-      speed += (40 + boost - speed) * .06;
+      speed += (40 + boost + (window.Music?.on ? window.Music.bass * 220 : 0) - speed) * .06;
       const run = track.firstElementChild.offsetWidth;
       if (onScreen && run) { x = (x + speed * dt) % run; track.style.transform = `translate3d(${-x}px,0,0)`; }
       requestAnimationFrame(step);
