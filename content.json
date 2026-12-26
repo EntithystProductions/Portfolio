@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "site": {
+    "name": "Entithyst Productions",
+    "brand": "ENTITHYST",
+    "brandSub": "Productions",
+    "title": "Entithyst Productions | Video editor for creators",
+    "description": "Independent video editing in DaVinci Resolve. Long-form YouTube edits, verticals, gameplay montages and motion type.",
+    "url": "https://entithystproductions.github.io/Portfolio/",
+    "email": "entithystproductions@gmail.com",
+    "tagline": "Independent video editor, DaVinci Resolve.",
+    "holiday": "auto",
+    "greeting": "Happy holidays from the edit suite",
+    "shareImage": "assets/cod-clip-01.jpg",
+    "sameAs": [
+      "https://www.youtube.com/@entithyst",
+      "https://www.youtube.com/@entithystextras",
+      "https://www.youtube.com/@gggameplaytime"
+    ],
+    "tracks": [
+      {
+        "title": "Linger",
+        "artist": "Södermalm Strand",
+        "src": "https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621216/Sodermalm_Strand_-_Linger_SPOTISAVER.mp3"
+      },
+      {
+        "title": "Watch the Cars Pass",
+        "artist": "Norris Walker Trio",
+        "src": "https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621199/Norris_Walker_Trio_-_Watch_the_cars_pass_SPOTISAVER.mp3"
+      },
+      {
+        "title": "Settle Back",
+        "artist": "Autumn Steps",
+        "src": "https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621355/Autumn_Steps_-_Settle_back_SPOTISAVER.mp3"
+      },
+      {
+        "title": "Quietly Yours",
+        "artist": "Billie Shaw",
+        "src": "https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621366/Billie_Shaw_-_Quietly_Yours_SPOTISAVER.mp3"
+      },
+      {
+        "title": "A Small Thing, Again",
+        "artist": "Midnight Trio",
+        "src": "https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621376/Midnight_Trio_-_A_Small_Thing_Again_SPOTISAVER.mp3"
+      },
+      {
+        "title": "Let's Take 5",
+        "artist": "Newington Green",
+        "src": "https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621382/Newington_Green_-_Let_s_Take_5_SPOTISAVER.mp3"
+      },
+      {
+        "title": "In Town for the Day",
+        "artist": "The Holly Molly Trio",
+        "src": "https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621394/The_Holly_Molly_Trio_-_In_Town_for_the_Day_SPOTISAVER.mp3"
+      },
+      {
+        "title": "Nocturne in Blue",
+        "artist": "The Low Light Trio",
+        "src": "https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621400/The_Low_Light_Trio_-_Nocturne_in_Blue_SPOTISAVER.mp3"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "id": "home",
+      "type": "hero",
+      "season": "always",
+      "status": "Available for projects",
+      "line1": "Your idea.",
+      "line2": "Made real.",
+      "sub": "Independent video editor on DaVinci Resolve. Long-form YouTube edits, verticals and gameplay, cut so people stay to the end.",
+      "primary": "Start a project",
+      "primaryLink": "#contact",
+      "secondary": "See the work",
+      "secondaryLink": "#work",
+      "clips": [
+        {
+          "title": "Minecraft edit 02",
+          "video": "assets/minecraft-clip-02.mp4",
+          "poster": "assets/minecraft-clip-02.jpg"
+        },
+        {
+          "title": "Call of Duty edit 03",
+          "video": "assets/cod-clip-03.mp4",
+          "poster": "assets/cod-clip-03.jpg"
+        },
+        {
+          "title": "Minecraft edit 01",
+          "video": "assets/minecraft-clip-01.mp4",
+          "poster": "assets/minecraft-clip-01.jpg"
+        }
+      ]
+    },
+    {
+      "id": "strip",
+      "type": "ticker",
+      "season": "always",
+      "words": [
+        "DaVinci Resolve",
+        "Long-form",
+        "Shorts",
+        "Gaming",
+        "Motion type",
+        "Sound design",
+        "Colour",
+        "Delivery"
+      ]
+    },
+    {
+      "id": "work",
+      "type": "videos",
+      "season": "always",
+      "title": "Long-form",
+      "note": "Full videos, not clips. What the finished piece looks like when it ships.",
+      "nav": "Work",
+      "items": [
+        {
+          "title": "Nightmare Mode Is INSANE",
+          "youtube": "PqGmBqRENEA",
+          "kicker": "Entithyst Extras, horror gameplay",
+          "desc": "A long-form horror run where the tension holds and the sound design does the heavy lifting.",
+          "tags": "Full edit, Long-form"
+        },
+        {
+          "title": "Why I Spent 100 Hours Building This Base",
+          "youtube": "0GW0oSgiGRw",
+          "kicker": "Entithyst, long-form build",
+          "desc": "A hundred hours of footage, structured into a story that keeps moving.",
+          "tags": "Full edit, Story"
+        },
+        {
+          "title": "It Took His Sister…",
+          "youtube": "VVD5z1GAXY8",
+          "kicker": "2xAlsoCaleb, edit",
+          "desc": "Cut for another creator's channel, with comedic timing and reaction pacing on the beat.",
+          "tags": "Edit, Comedy"
+        }
+      ]
+    },
+    {
+      "id": "archive",
+      "type": "videos",
+      "season": "always",
+      "title": "Earlier edits",
+      "note": "Call of Duty and Minecraft work from my own channels. Hover to preview.",
+      "nav": "Archive",
+      "items": [
+        {
+          "title": "Call of Duty edit 01",
+          "video": "assets/cod-clip-01.mp4",
+          "poster": "assets/cod-clip-01.jpg",
+          "kicker": "GGgameplaytime, Call of Duty",
+          "tags": "Montage, 0:31"
+        },
+        {
+          "title": "Call of Duty edit 02",
+          "video": "assets/cod-clip-02.mp4",
+          "poster": "assets/cod-clip-02.jpg",
+          "kicker": "GGgameplaytime, Call of Duty",
+          "tags": "Montage, 0:34"
+        },
+        {
+          "title": "Call of Duty edit 03",
+          "video": "assets/cod-clip-03.mp4",
+          "poster": "assets/cod-clip-03.jpg",
+          "kicker": "GGgameplaytime, Call of Duty",
+          "tags": "Montage, 0:17"
+        },
+        {
+          "title": "Minecraft edit 01",
+          "video": "assets/minecraft-clip-01.mp4",
+          "poster": "assets/minecraft-clip-01.jpg",
+          "kicker": "Entithyst, Minecraft",
+          "tags": "Montage, 0:14"
+        },
+        {
+          "title": "Minecraft edit 02",
+          "video": "assets/minecraft-clip-02.mp4",
+          "poster": "assets/minecraft-clip-02.jpg",
+          "kicker": "Entithyst, Minecraft",
+          "tags": "Montage, 0:16"
+        },
+        {
+          "title": "The complete archive",
+          "link": "https://www.youtube.com/@gggameplaytime",
+          "kicker": "More on YouTube",
+          "tags": "YouTube"
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "type": "cards",
+      "season": "always",
+      "title": "What I cut",
+      "note": "Six directions I work in. Pick one, or send a reference and we'll find the shape together.",
+      "nav": "Services",
+      "items": [
+        {
+          "title": "Vertical edits",
+          "tag": "Short-form, 9:16",
+          "desc": "Fast hooks, clean captions and pacing built for Reels, Shorts and TikTok."
+        },
+        {
+          "title": "Cinematic storytelling",
+          "tag": "Cinematic, 2.39:1",
+          "desc": "Atmospheric colour, deliberate transitions, music-led sequences and a clear emotional arc."
+        },
+        {
+          "title": "High-energy gameplay",
+          "tag": "Gaming and montage",
+          "desc": "Beat-synced cuts, impact moments, speed changes and layered sound."
+        },
+        {
+          "title": "Long-form creator edits",
+          "tag": "YouTube",
+          "desc": "Clean dialogue, purposeful B-roll, chapter flow, subtle motion and polished audio."
+        },
+        {
+          "title": "Kinetic text and graphics",
+          "tag": "Motion type",
+          "desc": "Animated titles, graphic accents and transitions that back up the message."
+        },
+        {
+          "title": "Informative storytelling",
+          "tag": "Documentary and explainer",
+          "desc": "Structured narratives, supporting visuals and clear information design."
+        }
+      ]
+    },
+    {
+      "id": "channels",
+      "type": "cards",
+      "season": "always",
+      "title": "Channels",
+      "note": "My own uploads, plus the earlier gaming archive.",
+      "items": [
+        {
+          "title": "Entithyst",
+          "tag": "Main",
+          "desc": "Primary uploads and current long-form work.",
+          "link": "https://www.youtube.com/@entithyst",
+          "linkLabel": "Visit channel"
+        },
+        {
+          "title": "Entithyst Extras",
+          "tag": "Second channel",
+          "desc": "Bonus and side content.",
+          "link": "https://www.youtube.com/@entithystextras",
+          "linkLabel": "Visit channel"
+        },
+        {
+          "title": "GGgameplaytime",
+          "tag": "Archived",
+          "desc": "Former gaming channel, where the Call of Duty edits live.",
+          "link": "https://www.youtube.com/@gggameplaytime",
+          "linkLabel": "Visit archive"
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "type": "about",
+      "season": "always",
+      "title": "From making videos to helping creators",
+      "nav": "About",
+      "text": "I started by editing my own channels: Call of Duty montages, Minecraft builds, long-form horror runs. The instincts came from that. Find the moment, cut to it, keep the pace honest.\n\nNow I put that behind other people's content. Entithyst Productions is a one-person studio. Whether you arrive with a finished reference or a vague idea and a folder of footage, the job is to shape it into something you're proud to publish.",
+      "chips": [
+        "Gaming edits",
+        "Montages",
+        "Highlight reels",
+        "YouTube videos",
+        "Effects and transitions",
+        "Custom styles",
+        "Thumbnails on request"
+      ],
+      "steps": [
+        "Brief",
+        "Assembly",
+        "Grade and mix",
+        "Delivery"
+      ]
+    },
+    {
+      "id": "contact",
+      "type": "contact",
+      "season": "always",
+      "title": "Bring me the idea. I'll bring it to life.",
+      "nav": "Contact",
+      "text": "Send a reference, a link or a rough description of what you want it to feel like. I'll reply with what I'd do and what it would take.",
+      "facts": [
+        {
+          "title": "Reply time",
+          "value": "Within 24 hours"
+        },
+        {
+          "title": "Tooling",
+          "value": "DaVinci Resolve"
+        },
+        {
+          "title": "Delivery",
+          "value": "16:9, 9:16, 2.39:1"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" data-holiday-mode="{{holiday}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{url}}">
+<meta name="theme-color" content="#0B0714">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{image}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="assets/entithyst-favicon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css?v={{v}}">
+<link rel="stylesheet" href="holiday.css?v={{v}}">
+<script src="season.js?v={{v}}"></script>
+<script type="application/ld+json">{{jsonLd}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+<div class="snow holiday-only" id="snow" aria-hidden="true"></div>
+
+<div class="intro" id="intro">
+  <p class="intro-greeting holiday-only">{{greeting}}</p>
+  <p class="intro-logo">{{brand}}<b>.</b></p>
+  <p class="intro-sub">{{brandSub}}</p>
+  <button type="button" class="intro-skip">Skip intro</button>
+</div>
+
+<header class="site-head" id="top">
+  <span class="lights holiday-only" data-lights aria-hidden="true"></span>
+  <div class="shell head-inner">
+    <a class="brand" href="#top" aria-label="{{name}}, back to top"><strong>{{brand}}<b>.</b></strong><small>{{brandSub}}</small></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Primary"><span class="nav-pill" aria-hidden="true"></span>{{nav}}</nav>
+  </div>
+</header>
+
+<main id="main">
+{{main}}
+</main>
+
+<footer class="site-foot">
+  <div class="shell">
+    <p class="foot-greeting holiday-only">{{greeting}}</p>
+    <p class="foot-mark" aria-hidden="true">{{brand}}<b>.</b></p>
+    <div class="foot-row">
+      <p>{{name}}. {{tagline}}</p>
+      <p><a href="mailto:{{email}}">{{email}}</a></p>
+      <p><button type="button" class="link-btn" data-sound aria-pressed="true">Sound effects on</button></p>
+      <p><a href="#top">Back to top</a></p>
+    </div>
+  </div>
+</footer>
+
+<aside class="radio" data-radio aria-label="Soundtrack" hidden>
+  <div class="radio-panel" id="radio-panel" hidden>
+    <p class="radio-title" data-radio-title></p>
+    <p class="radio-artist" data-radio-artist></p>
+    <div class="radio-bar" aria-hidden="true"><i data-radio-progress></i></div>
+    <div class="radio-row">
+      <button type="button" data-radio-play>Play</button>
+      <button type="button" data-radio-next>Next</button>
+      <label><span class="visually-hidden">Volume</span><input type="range" min="0" max="100" value="45" data-radio-volume></label>
+    </div>
+  </div>
+  <button type="button" class="radio-toggle" aria-expanded="false" aria-controls="radio-panel"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Radio</span></button>
+  <audio preload="none"></audio>
+</aside>
+
+<dialog class="lightbox" aria-labelledby="lightbox-title">
+  <div class="lightbox-head"><h2 id="lightbox-title">Now playing</h2><button type="button" data-close>Close</button></div>
+  <div class="lightbox-stage" data-stage></div>
+</dialog>
+
+<script type="application/json" id="tracks">{{radio}}</script>
+<script src="holiday.js?v={{v}}" defer></script>
+<script src="app.js?v={{v}}" defer></script>
+</body>
+</html>
