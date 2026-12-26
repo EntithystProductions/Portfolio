@@ -94,7 +94,8 @@
           "poster": "assets/minecraft-clip-01.jpg",
           "preview": "assets/previews/minecraft-clip-01.mp4"
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "strip",
