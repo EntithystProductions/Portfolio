@@ -1,4 +1,4 @@
-/* Widget editor. Edits content.json, previews it live, publishes it through the GitHub API. */
+/* Widget editor. Edits content.json, previews it live, publishes it through the editor Worker. */
 import { WIDGETS, COMMON_FIELDS, renderPage } from '../render.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -235,65 +235,62 @@ function drawPalette() {
   } }, h('span', { 'aria-hidden': 'true' }, def.icon), h('strong', {}, def.name), h('small', {}, def.about))));
 }
 
-/* ---------- GitHub ---------- */
-const CONNECTION = 'entithyst-github';
-const connection = () => {
-  const raw = storage('sessionStorage')?.getItem(CONNECTION) || storage('localStorage')?.getItem(CONNECTION);
-  try { return raw ? JSON.parse(raw) : null; } catch { return null; }
-};
-const api = async (c, path, options = {}) => {
-  const res = await fetch(`https://api.github.com/repos/${c.repo}${path}`, {
+/* ---------- editor Worker API ---------- */
+const MAX_UPLOAD_TOTAL = 32 * 1024 * 1024;
+const api = async (path, options = {}) => {
+  const res = await fetch(`/api${path}`, {
     ...options, cache: 'no-store',
-    headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${c.token}`, 'X-GitHub-Api-Version': '2022-11-28' },
+    headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
     body: options.body ? JSON.stringify(options.body) : undefined,
   });
-  if (res.ok) return res.json();
-  const reasons = {
-    401: 'GitHub did not accept the token. It may have expired. Connect again with a new one.',
-    403: 'The token cannot write to this repository. Set its Contents permission to “Read and write”.',
-    404: 'GitHub cannot find that repository or branch with this token.',
-    422: 'GitHub refused the change, most likely because the branch moved or is protected. Try publishing again, or publish to another branch.',
-  };
-  throw new Error(reasons[res.status] || `GitHub returned error ${res.status}. Try again in a minute.`);
+  const type = res.headers.get('content-type') || '';
+  if (!type.includes('application/json')) {
+    throw new Error(res.status === 404
+      ? 'Publishing is only available in the hosted editor.'
+      : 'Your sign-in may have expired. Reload the page and sign in again.');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) return data;
+  const error = new Error(data.error || `The editor service returned error ${res.status}. Try again in a minute.`);
+  error.status = res.status; error.code = data.code;
+  throw error;
 };
 const base64 = (blob) => new Promise((ok, no) => {
   const r = new FileReader();
   r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(r.error);
   r.readAsDataURL(blob);
 });
-const decode = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
 
 async function publish() {
-  const c = connection();
-  if (!c) { $('[data-dialog="connect"]').showModal(); return; }
   if (!dirty()) { toast('There is nothing new to publish.'); return; }
   const button = $('[data-publish]');
   button.disabled = true; button.textContent = 'Publishing…';
   try {
-    const branch = c.branch.split('/').map(encodeURIComponent).join('/');
-    const ref = await api(c, `/git/ref/heads/${branch}`);
-    const parent = await api(c, `/git/commits/${ref.object.sha}`);
-    const remote = await api(c, `/contents/content.json?ref=${encodeURIComponent(c.branch)}`).catch(() => null);
-    if (remote && JSON.stringify(JSON.parse(decode(remote.content))) !== JSON.stringify(published)
-      && !confirm('The site changed on GitHub since you opened the editor. Publish anyway and replace those changes?')) return;
-
     const sent = clone(content);
-    const text = `${JSON.stringify(sent, null, 2)}\n`;
-    const tree = [{ path: 'content.json', mode: '100644', type: 'blob', content: text }];
+    const text = JSON.stringify(sent);
     const used = [...uploads.keys()].filter((path) => text.includes(`"${path}"`));
+    const files = {};
+    let total = 0;
     for (const path of used) {
-      const blob = await api(c, '/git/blobs', { method: 'POST', body: { content: await base64(uploads.get(path).blob), encoding: 'base64' } });
-      tree.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
+      const blob = uploads.get(path).blob;
+      total += blob.size;
+      if (total > MAX_UPLOAD_TOTAL) throw new Error('Uploads in one publish must total 32 MB or less. Publish fewer files at once.');
+      files[path] = await base64(blob);
     }
-    const newTree = await api(c, '/git/trees', { method: 'POST', body: { base_tree: parent.tree.sha, tree } });
-    const commit = await api(c, '/git/commits', { method: 'POST', body: { message: 'Update site content from the editor', tree: newTree.sha, parents: [ref.object.sha] } });
-    await api(c, `/git/refs/heads/${branch}`, { method: 'PATCH', body: { sha: commit.sha } });
+    const attempt = (force) => api('/publish', { method: 'POST', body: { base: published, content: sent, files, force } });
+    let result;
+    try { result = await attempt(false); }
+    catch (error) {
+      if (error.code !== 'conflict') throw error;
+      if (!confirm('The site changed on GitHub since you opened the editor. Publish anyway and replace those changes?')) return;
+      result = await attempt(true);
+    }
 
     published = sent;
     // keep local copies for preview until the deploy has them; just stop re-queueing them
     await dbDo('readwrite', (s) => used.forEach((p) => s.delete(p)));
     save();
-    toast(c.branch === 'main' ? 'Published. The live site updates in a minute or two.' : `Saved to the “${c.branch}” branch. It goes live once merged into main.`);
+    toast(result.branch === 'main' ? 'Published. The live site updates in a minute or two.' : `Saved to the “${result.branch}” branch. It goes live once merged into main.`);
   } catch (error) {
     toast(`Not published. ${error.message}`);
   } finally {
@@ -312,26 +309,6 @@ $$('[data-width]').forEach((b) => b.addEventListener('click', () => {
   $('[data-frame]').style.width = b.dataset.width;
   $$('[data-width]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
 }));
-$('[data-connect]').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const data = new FormData(e.target);
-  const c = { repo: data.get('repo').trim(), branch: data.get('branch').trim(), token: data.get('token').trim() };
-  const error = $('[data-connect-error]');
-  error.textContent = 'Checking…';
-  try {
-    if (!/^[\w.-]+\/[\w.-]+$/.test(c.repo)) throw new Error('Write the repository as owner/name.');
-    await api(c, `/git/ref/heads/${c.branch.split('/').map(encodeURIComponent).join('/')}`);
-    storage('localStorage')?.removeItem(CONNECTION);
-    storage(data.get('remember') ? 'localStorage' : 'sessionStorage')?.setItem(CONNECTION, JSON.stringify(c));
-    error.textContent = ''; e.target.elements.token.value = '';
-    $('[data-dialog="connect"]').close();
-    toast('Connected. Press Publish when you are ready.');
-  } catch (err) { error.textContent = err.message; }
-});
-$('[data-disconnect]').addEventListener('click', () => {
-  storage('localStorage')?.removeItem(CONNECTION); storage('sessionStorage')?.removeItem(CONNECTION);
-  $('[data-connect-error]').textContent = 'Disconnected. The token has been removed from this browser.';
-});
 $('[data-export]').addEventListener('click', () => {
   const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' })), download: 'content.json' });
   a.click(); URL.revokeObjectURL(a.href);
@@ -354,11 +331,25 @@ $('[data-discard]').addEventListener('click', () => {
   try {
     const get = async (path) => { const r = await fetch(path, { cache: 'no-store' }); if (!r.ok) throw new Error(path); return r.text(); };
     [published, template] = await Promise.all([get('../content.json').then(JSON.parse), get('../template.html')]);
-    // when connected, GitHub is newer than the deployed copy
-    const c = connection();
-    if (c) {
-      const remote = await api(c, `/contents/content.json?ref=${encodeURIComponent(c.branch)}`).catch(() => null);
-      if (remote) published = JSON.parse(decode(remote.content));
+    // drop a token left behind by the old browser-side GitHub connection
+    storage('localStorage')?.removeItem('entithyst-github');
+    storage('sessionStorage')?.removeItem('entithyst-github');
+
+    const account = $('[data-account]');
+    let session = null;
+    try {
+      session = await api('/session');
+      account.textContent = `Signed in as ${session.email || 'your account'} · publishes to ${session.repo}@${session.branch}`;
+    } catch (error) {
+      account.textContent = 'Publishing unavailable';
+      toast(error.message);
+    }
+    if (session) {
+      // GitHub is newer than the deployed copy
+      try {
+        const latest = await api('/content');
+        if (latest?.content) published = latest.content;
+      } catch (error) { toast(error.message); }
     }
     content = clone(published);
     try {
