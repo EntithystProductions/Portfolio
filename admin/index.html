@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Site editor | Entithyst Productions</title>
+<link rel="icon" type="image/svg+xml" href="../assets/entithyst-favicon.svg">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="bar">
+  <h1>Site editor</h1>
+  <p class="save-state" data-state aria-live="polite">Loading your site…</p>
+  <div class="bar-actions">
+    <button type="button" data-undo disabled>Undo</button>
+    <button type="button" data-redo disabled>Redo</button>
+    <button type="button" data-open="settings">Site settings</button>
+    <button type="button" data-open="connect">Connect GitHub</button>
+    <button type="button" class="primary" data-publish>Publish</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="side" aria-label="Widgets">
+    <div data-list-view>
+      <button type="button" class="primary wide" data-open="add">Add widget</button>
+      <p class="hint">Drag to reorder, or use the arrows. Select a widget to edit it.</p>
+      <ol class="widgets" data-widgets></ol>
+      <div class="backup">
+        <button type="button" data-export>Download backup</button>
+        <label class="file-btn">Restore backup<input type="file" accept="application/json" data-import></label>
+        <button type="button" data-discard>Discard draft</button>
+      </div>
+    </div>
+    <div data-edit-view hidden></div>
+  </section>
+
+  <section class="stage" aria-label="Preview">
+    <div class="stage-tools" role="group" aria-label="Preview options">
+      <button type="button" data-width="100%" aria-pressed="true">Desktop</button>
+      <button type="button" data-width="390px" aria-pressed="false">Phone</button>
+      <label>Season <select data-season-preview><option value="">By today's date</option><option value="on">Holiday</option><option value="off">Rest of the year</option></select></label>
+    </div>
+    <iframe title="Live preview of your site" data-frame></iframe>
+  </section>
+</main>
+
+<dialog data-dialog="add" aria-labelledby="add-title">
+  <div class="dialog-head"><h2 id="add-title">Add widget</h2><button type="button" data-close>Close</button></div>
+  <div class="palette" data-palette></div>
+</dialog>
+
+<dialog data-dialog="settings" aria-labelledby="settings-title">
+  <div class="dialog-head"><h2 id="settings-title">Site settings</h2><button type="button" data-close>Done</button></div>
+  <div data-settings></div>
+</dialog>
+
+<dialog data-dialog="connect" aria-labelledby="connect-title">
+  <form data-connect>
+    <div class="dialog-head"><h2 id="connect-title">Connect GitHub</h2><button type="button" data-close>Close</button></div>
+    <p>Publishing saves your changes to the website's GitHub repository. You need a fine-grained access token.</p>
+    <ol>
+      <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a token on GitHub</a>.</li>
+      <li>Set the resource owner to the account that owns the site, and give it access to this repository only.</li>
+      <li>Under repository permissions, set Contents to "Read and write".</li>
+    </ol>
+    <label>Repository <input name="repo" required value="EntithystProductions/Portfolio"></label>
+    <label>Branch <input name="branch" required value="main"></label>
+    <label>Access token <input name="token" type="password" required autocomplete="off"></label>
+    <label class="check"><input type="checkbox" name="remember"> Keep me connected on this device (only on your own computer)</label>
+    <p class="error" data-connect-error role="alert"></p>
+    <div class="actions"><button type="submit" class="primary">Connect</button><button type="button" data-disconnect>Disconnect</button></div>
+  </form>
+</dialog>
+
+<div class="toast" data-toast role="status" hidden></div>
+<script type="module" src="admin.js"></script>
+</body>
+</html>
