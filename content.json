@@ -59,7 +59,7 @@
         "src": "https://res.cloudinary.com/ii9vjvfr/video/upload/v1796621400/The_Low_Light_Trio_-_Nocturne_in_Blue_SPOTISAVER.mp3"
       }
     ],
-    "fiverr": "https://www.fiverr.com/s/gvxmEYY",
+    "fiverr": "https://www.fiverr.com/s/d050LD8",
     "showEmail": "yes"
   },
   "widgets": [
@@ -94,6 +94,44 @@
           "poster": "assets/minecraft-clip-01.jpg",
           "preview": "assets/previews/minecraft-clip-01.mp4"
         }
+      ],
+      "hidden": false
+    },
+    {
+      "id": "strip",
+      "type": "ticker",
+      "season": "always",
+      "words": [
+        "DaVinci Resolve",
+        "Long-form",
+        "Shorts",
+        "Gaming",
+        "Motion type",
+        "Sound design",
+        "Colour",
+        "Delivery"
+      ]
+    },
+    {
+      "id": "start",
+      "type": "howto",
+      "season": "always",
+      "title": "New here? Welcome in.",
+      "note": "Getting an edit takes three steps, and you don't need to know any editing words.",
+      "nav": "How it works",
+      "items": [
+        {
+          "title": "Share your idea",
+          "text": "Tell me what you’re making. A reference video, a link or a rough description is enough."
+        },
+        {
+          "title": "Order on Fiverr",
+          "text": "Choose what fits your project. Ordering and payment happen on Fiverr."
+        },
+        {
+          "title": "Get your edit",
+          "text": "I cut it, you watch it, and you get it in the format you need."
+        }
       ]
     },
     {
@@ -124,80 +162,6 @@
           "kicker": "2xAlsoCaleb, edit",
           "desc": "Cut for another creator's channel, with comedic timing and reaction pacing on the beat.",
           "tags": "Edit, Comedy"
-        }
-      ]
-    },
-    {
-      "id": "strip",
-      "type": "ticker",
-      "season": "always",
-      "words": [
-        "DaVinci Resolve",
-        "Long-form",
-        "Shorts",
-        "Gaming",
-        "Motion type",
-        "Sound design",
-        "Colour",
-        "Delivery"
-      ]
-    },
-    {
-      "id": "moves",
-      "type": "moves",
-      "season": "always",
-      "title": "How it starts, turns and ends.",
-      "note": "",
-      "nav": "Edits",
-      "items": [
-        {
-          "tab": "Intros",
-          "title": "Horror game intro",
-          "desc": "Most intros say hello. This one gives you a reason to stay.",
-          "video": "assets/move-cold-open.mp4",
-          "preview": "assets/previews/move-cold-open.mp4",
-          "poster": "assets/move-cold-open.jpg",
-          "effect": "freeze"
-        },
-        {
-          "tab": "Flashbacks",
-          "title": "Horror game flashback",
-          "desc": "For when a clue from ten minutes ago suddenly matters.",
-          "video": "assets/move-flashback.mp4",
-          "preview": "assets/previews/move-flashback.mp4",
-          "poster": "assets/move-flashback.jpg",
-          "effect": "flashback"
-        },
-        {
-          "tab": "Outros",
-          "title": "Horror game outro",
-          "desc": "Not every recording comes with an ending. Yours will still have one.",
-          "video": "assets/move-save.mp4",
-          "preview": "assets/previews/move-save.mp4",
-          "poster": "assets/move-save.jpg",
-          "effect": "blackout"
-        }
-      ]
-    },
-    {
-      "id": "start",
-      "type": "howto",
-      "season": "always",
-      "title": "New here? Welcome in.",
-      "note": "Getting an edit takes three steps, and you don't need to know any editing words.",
-      "nav": "How it works",
-      "items": [
-        {
-          "title": "Share your idea",
-          "text": "Tell me what you’re making. A reference video, a link or a rough description is enough."
-        },
-        {
-          "title": "Order on Fiverr",
-          "text": "Choose what fits your project. Ordering and payment happen on Fiverr."
-        },
-        {
-          "title": "Get your edit",
-          "text": "I cut it, you watch it, and you get it in the format you need."
         }
       ]
     },
